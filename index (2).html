@@ -1,0 +1,38 @@
+function AdminSidebar({ active, onNav, user }) {
+  const items = [
+    { id:'overview', label:'Vue d\'ensemble', icon:'layout-dashboard' },
+    { id:'events',   label:'Événements',     icon:'calendar' },
+    { id:'team',     label:'Équipe',         icon:'users' },
+    { id:'finance',  label:'Finance',        icon:'dollar-sign' },
+    { id:'scanner',  label:'Scanner',        icon:'qr-code' },
+    { id:'org',      label:'Organisation',   icon:'home' },
+    { id:'notify',   label:'Notifications',  icon:'bell' },
+    { id:'media',    label:'Galerie médias', icon:'image' },
+  ];
+  return (
+    <aside className="a-sidebar">
+      <div className="a-sb-head">
+        <a className="a-logo">GATE</a>
+        <span className="a-pill">Organisateur</span>
+      </div>
+      <nav className="a-nav">
+        <div className="a-nav-section">
+          <div className="a-nav-title">Menu</div>
+          {items.map(it=>(
+            <a key={it.id} href="#" onClick={(e)=>{e.preventDefault();onNav(it.id);}} className={'a-nav-item '+(active===it.id?'active':'')}>
+              <i data-lucide={it.icon}/><span>{it.label}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
+      <div className="a-sb-foot">
+        <a className="a-nav-item"><i data-lucide="log-out"/><span>Retour au site</span></a>
+        <div className="a-user">
+          <div className="a-avatar">{(user.name||'?')[0]}</div>
+          <div><div className="a-user-name">{user.name}</div><div className="a-user-role">{user.role}</div></div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+window.AdminSidebar = AdminSidebar;

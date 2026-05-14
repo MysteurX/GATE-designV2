@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<title>GATE — Revente de billet</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:#06060a;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 0% 0%,rgba(168,85,247,.10),transparent 60%),
+             radial-gradient(ellipse 60% 40% at 100% 100%,rgba(236,72,153,.08),transparent 60%);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;
+  font-size:13px;font-weight:600;border-radius:11px;border:none;cursor:pointer;font-family:inherit;transition:.15s;}
+.btn i{width:13px;height:13px;}
+.btn-primary{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 4px 18px rgba(168,85,247,.30);}
+.btn-primary:hover{transform:translateY(-1px);}
+.btn-secondary{background:rgba(255,255,255,.06);color:#fff;border:.5px solid rgba(255,255,255,.10);}
+.btn-ghost{background:transparent;color:#a1a1aa;border:.5px solid rgba(255,255,255,.10);}
+.topnav{position:sticky;top:0;z-index:40;background:rgba(6,6,10,.70);backdrop-filter:blur(28px);
+  padding:14px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid rgba(255,255,255,.05);}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#a855f7,#ec4899);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:32px 40px 100px;}
+.pgttl{font-size:48px;font-weight:800;letter-spacing:-.025em;margin:0 0 8px;}
+.pgsub{color:#a1a1aa;font-size:15px;margin:0 0 32px;}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:start;}
+.card{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:20px;overflow:hidden;}
+.card-h{padding:18px 22px;border-bottom:.5px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;align-items:center;}
+.card-h h3{margin:0;font-size:16px;font-weight:700;}
+.card-h .sub{font-size:12px;color:#a1a1aa;margin-top:3px;}
+.card-b{padding:18px 22px;}
+.ticket-sel{display:flex;align-items:center;gap:14px;padding:16px;background:rgba(255,255,255,.03);
+  border:.5px solid rgba(255,255,255,.06);border-radius:14px;cursor:pointer;margin-bottom:10px;transition:.12s;}
+.ticket-sel:hover{border-color:rgba(168,85,247,.25);}
+.ticket-sel.selected{border-color:#a855f7;background:rgba(168,85,247,.10);}
+.ev-cover{width:52px;height:52px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:rgba(255,255,255,.20);}
+.ev-nm{font-size:14px;font-weight:700;}
+.ev-meta{font-size:12px;color:#a1a1aa;margin-top:2px;}
+.ev-pr{font-size:16px;font-weight:700;color:#a855f7;margin-left:auto;}
+.price-input{display:flex;align-items:center;background:rgba(0,0,0,.45);border:.5px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;}
+.price-input .cur{padding:14px 16px;font-size:18px;font-weight:700;color:#a1a1aa;border-right:.5px solid rgba(255,255,255,.08);}
+.price-input input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:24px;font-weight:700;
+  font-family:inherit;padding:14px 16px;letter-spacing:-.02em;}
+.listing{display:flex;justify-content:space-between;align-items:center;padding:16px 0;
+  border-bottom:.5px solid rgba(255,255,255,.04);}
+.listing:last-child{border-bottom:none;}
+.seller{display:flex;align-items:center;gap:10px;}
+.seller-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+.seller-nm{font-size:13px;font-weight:600;}
+.seller-tier{font-size:11px;color:#a1a1aa;margin-top:2px;}
+.pr{font-size:18px;font-weight:700;color:#a855f7;}
+.orig-pr{font-size:11px;color:#52525b;text-decoration:line-through;margin-top:2px;text-align:right;}
+.steps{display:flex;flex-direction:column;gap:0;}
+.step-item{display:flex;gap:14px;padding-bottom:22px;position:relative;}
+.step-item::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:1px;background:rgba(255,255,255,.08);}
+.step-item:last-child::before{display:none;}
+.step-n{width:32px;height:32px;border-radius:50%;background:rgba(168,85,247,.14);border:.5px solid rgba(168,85,247,.30);
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#a855f7;flex-shrink:0;}
+.step-n.done{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.28);color:#22c55e;}
+.step-ttl{font-size:14px;font-weight:600;margin-top:4px;}
+.step-sub{font-size:12px;color:#a1a1aa;margin-top:3px;line-height:1.5;}
+.trust-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;
+  background:rgba(34,197,94,.10);border:.5px solid rgba(34,197,94,.24);font-size:11px;font-weight:600;color:#22c55e;margin-top:4px;}
+.trust-pill i{width:11px;height:11px;}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <span class="logo">GATE</span>
+  <div style="display:flex;gap:8px;">
+    <button class="btn btn-secondary">Mes billets</button>
+    <button class="btn btn-primary">Se connecter</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="pgttl">Revente sécurisée</div>
+  <div class="pgsub">Empêché de venir ? Revends ton billet en 30 secondes. L'acheteur reçoit un QR valide — tu récupères l'argent le lendemain.</div>
+
+  <div class="layout">
+    <div>
+      <div class="card" style="margin-bottom:22px;">
+        <div class="card-h"><div><h3>Mettre en vente</h3><div class="sub">Sélectionne le billet puis fixe ton prix.</div></div></div>
+        <div class="card-b">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;margin-bottom:12px;">Tes billets éligibles</div>
+          <div class="ticket-sel selected">
+            <div class="ev-cover" style="background:linear-gradient(135deg,#1a0533,#0d1117);">H</div>
+            <div><div class="ev-nm">Halloween XXL — Salle Wagram</div><div class="ev-meta">Sam 31 oct · Standard</div></div>
+            <div class="ev-pr">15 €</div>
+          </div>
+          <div class="ticket-sel">
+            <div class="ev-cover" style="background:linear-gradient(135deg,#1a0a2e,#030303);">É</div>
+            <div><div class="ev-nm">Élektro Sunset 2026</div><div class="ev-meta">14 juin · Pass 2 jours</div></div>
+            <div class="ev-pr">32 €</div>
+          </div>
+          <div style="margin-top:20px;">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;margin-bottom:10px;">Prix de revente</div>
+            <div class="price-input"><span class="cur">€</span><input value="15" type="number"></div>
+            <div style="font-size:12px;color:#a1a1aa;margin-top:8px;">Prix original : 15 € · Max 150 % du prix (22,50 €) · Tu reçois : <strong style="color:#22c55e;">14,10 €</strong> après frais GATE (6 %)</div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px;padding:14px;font-size:15px;"><i data-lucide="tag"></i> Mettre en vente maintenant</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <div><h3>Billets disponibles à la revente</h3><div class="sub">Halloween XXL — Salle Wagram</div></div>
+          <span style="font-size:12px;color:#a855f7;font-weight:600;">4 annonces</span>
+        </div>
+        <div class="card-b">
+          <div class="listing">
+            <div class="seller"><div class="seller-av">S</div><div><div class="seller-nm">Sasha L.</div><div class="seller-tier">Standard</div></div></div>
+            <div style="text-align:right;"><div class="pr">14,50 €</div><div class="orig-pr">15 €</div></div>
+            <button class="btn btn-primary" style="margin-left:16px;padding:8px 14px;"><i data-lucide="shopping-bag"></i> Acheter</button>
+          </div>
+          <div class="listing">
+            <div class="seller"><div class="seller-av" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee);">M</div><div><div class="seller-nm">Max R.</div><div class="seller-tier">Standard</div></div></div>
+            <div style="text-align:right;"><div class="pr">15 €</div><div class="orig-pr">15 €</div></div>
+            <button class="btn btn-primary" style="margin-left:16px;padding:8px 14px;"><i data-lucide="shopping-bag"></i> Acheter</button>
+          </div>
+          <div class="listing">
+            <div class="seller"><div class="seller-av" style="background:linear-gradient(135deg,#a855f7,#7c3aed);">C</div><div><div class="seller-nm">Clara M.</div><div class="seller-tier">VIP + boisson</div></div></div>
+            <div style="text-align:right;"><div class="pr">22 €</div><div class="orig-pr">25 €</div></div>
+            <button class="btn btn-primary" style="margin-left:16px;padding:8px 14px;"><i data-lucide="shopping-bag"></i> Acheter</button>
+          </div>
+          <div class="listing">
+            <div class="seller"><div class="seller-av" style="background:linear-gradient(135deg,#22c55e,#16a34a);">J</div><div><div class="seller-nm">Jules P.</div><div class="seller-tier">Standard</div></div></div>
+            <div style="text-align:right;"><div class="pr">13 €</div><div class="orig-pr">15 €</div></div>
+            <button class="btn btn-primary" style="margin-left:16px;padding:8px 14px;"><i data-lucide="shopping-bag"></i> Acheter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-h"><h3>Comment ça marche</h3></div>
+        <div class="card-b">
+          <div class="steps">
+            <div class="step-item">
+              <div class="step-n done"><i data-lucide="check" style="width:14px;height:14px;"></i></div>
+              <div><div class="step-ttl">Sélectionne ton billet</div><div class="step-sub">Choisis parmi tes achats passés.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-n">2</div>
+              <div><div class="step-ttl">Fixe ton prix</div><div class="step-sub">Max 150 % du prix original. GATE retient 6 % de frais.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-n">3</div>
+              <div><div class="step-ttl">L'acheteur paie</div><div class="step-sub">Le paiement est bloqué chez GATE jusqu'au scan.</div></div>
+            </div>
+            <div class="step-item">
+              <div class="step-n">4</div>
+              <div><div class="step-ttl">Tu récupères l'argent</div><div class="step-sub">Virement sous 24 h après l'événement.</div></div>
+            </div>
+          </div>
+          <div class="trust-pill"><i data-lucide="shield-check"></i> Acheteur et vendeur protégés</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Politique de revente</h3></div>
+        <div class="card-b" style="font-size:13px;color:#a1a1aa;line-height:1.65;display:flex;flex-direction:column;gap:8px;">
+          <div>✓ Prix max : <strong style="color:#fff;">150 %</strong> du prix original</div>
+          <div>✓ Frais GATE : <strong style="color:#fff;">6 %</strong> à la charge du vendeur</div>
+          <div>✓ Paiement sécurisé bloqué jusqu'au scan</div>
+          <div>✓ Remboursement si l'événement est annulé</div>
+          <div style="color:#52525b;">✗ Vente en dehors de GATE non couverte</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>

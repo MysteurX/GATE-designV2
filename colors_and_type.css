@@ -1,0 +1,109 @@
+/* ============================================================
+   GATE V7 - Animation Helpers (scroll-trigger + utilities)
+   Pairs with /assets/css/animate.min.css and gate-animations.css
+   ============================================================ */
+(function () {
+  'use strict';
+
+  // 1) Reveal-on-scroll using IntersectionObserver
+  function initReveal() {
+    var els = document.querySelectorAll('.gate-reveal, [data-animate]');
+    if (!els.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) {
+        el.classList.add('is-visible');
+        var anim = el.getAttribute('data-animate');
+        if (anim) el.classList.add('animate__animated', 'animate__' + anim);
+      });
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        var delay = el.getAttribute('data-animate-delay');
+        var duration = el.getAttribute('data-animate-duration');
+        var anim = el.getAttribute('data-animate');
+
+        if (delay) el.style.animationDelay = delay;
+        if (duration) el.style.animationDuration = duration;
+
+        if (anim) {
+          el.classList.add('animate__animated', 'animate__' + anim);
+        }
+        el.classList.add('is-visible');
+        io.unobserve(el);
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  // 2) Auto-cascade children of .gate-stagger
+  //    Children get fadeInUp by default (or [data-stagger-animation])
+  function applyStaggerToGroup(group) {
+    var anim = group.getAttribute('data-stagger-animation') || 'fadeInUp';
+    Array.prototype.slice.call(group.children).forEach(function (child, idx) {
+      if (child.dataset.gateStaggered === '1') return;
+      child.dataset.gateStaggered = '1';
+      child.classList.add('animate__animated', 'animate__' + anim);
+      // For 11+ children, override the CSS-defined delay using inline style
+      if (idx >= 10) {
+        child.style.animationDelay = (0.05 + idx * 0.06).toFixed(2) + 's';
+      }
+    });
+  }
+
+  function initStagger() {
+    var groups = document.querySelectorAll('.gate-stagger');
+    groups.forEach(applyStaggerToGroup);
+
+    // Watch for dynamically added children (cards loaded via API)
+    if ('MutationObserver' in window) {
+      groups.forEach(function (group) {
+        var mo = new MutationObserver(function () {
+          applyStaggerToGroup(group);
+        });
+        mo.observe(group, { childList: true });
+      });
+    }
+  }
+
+  // 3) Helpful global utility: GateAnim.play(el, "bounceIn", {duration, delay, onEnd})
+  window.GateAnim = {
+    play: function (el, name, opts) {
+      if (!el) return;
+      opts = opts || {};
+      var prefix = 'animate__';
+      var animationName = prefix + name;
+      el.classList.add(prefix + 'animated', animationName);
+      if (opts.duration) el.style.setProperty('--animate-duration', opts.duration);
+      if (opts.delay)    el.style.animationDelay = opts.delay;
+
+      function cleanup(e) {
+        e && e.stopPropagation && e.stopPropagation();
+        el.classList.remove(prefix + 'animated', animationName);
+        el.style.removeProperty('--animate-duration');
+        el.style.animationDelay = '';
+        if (typeof opts.onEnd === 'function') opts.onEnd();
+      }
+      el.addEventListener('animationend', cleanup, { once: true });
+    }
+  };
+
+  // 4) DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      initStagger();
+      initReveal();
+    });
+  } else {
+    initStagger();
+    initReveal();
+  }
+})();

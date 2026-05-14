@@ -1,0 +1,14 @@
+function StatCards({ stats }) {
+  return (
+    <div className="a-stats">
+      {stats.map(s=>(
+        <div key={s.label} className="a-stat">
+          <div className="a-stat-icon"><i data-lucide={s.icon}/></div>
+          <div className="a-stat-value">{s.value}</div>
+          <div className="a-stat-label">{s.label}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+window.StatCards = StatCards;

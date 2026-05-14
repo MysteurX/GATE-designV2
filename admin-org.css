@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#030303">
+  <title>GATE - Panel SuperAdmin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/admin-panel.css">
+  <link rel="stylesheet" href="/assets/css/animate.min.css">
+  <link rel="stylesheet" href="/assets/css/gate-animations.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Nav-item used as button: handled by admin-panel.css already */
+    /* Badge in sidebar nav */
+    .nav-badge {
+      display: none;
+      background: linear-gradient(135deg, #ef4444, #ec4899);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+      margin-left: auto;
+    }
+    .nav-badge.visible { display: inline-block; }
+    .nav-badge-purple {
+      background: linear-gradient(135deg, #a855f7, #ec4899);
+    }
+    /* Sidebar bell wrapper */
+    .sidebar-bell-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0 var(--space-md) 0;
+      margin-bottom: var(--space-md);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .sidebar-bell-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    /* Payout table improvements */
+    .payouts-org-cell { font-weight: 500; }
+    .payouts-org-event { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+  </style>
+</head>
+<body class="admin-panel">
+
+  <!-- Mobile menu button -->
+  <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileSidebar()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+    </svg>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMobileSidebar()"></div>
+
+  <!-- Loading -->
+  <div id="loadingScreen" class="admin-loading">
+    <div class="admin-spinner"></div>
+    <div style="color:var(--text-muted);">Chargement du Panel SuperAdmin...</div>
+  </div>
+
+  <!-- Layout -->
+  <div id="mainApp" class="admin-layout" style="display:none;">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="sidebar-logo">GATE</a>
+        <span class="sidebar-badge">SuperAdmin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Create org button -->
+        <button class="admin-btn admin-btn-primary" style="width:100%;margin-bottom:var(--space-lg);" onclick="openCreateOrgModal()" data-testid="create-org-nav-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Cr\u00e9er organisation
+        </button>
+
+        <!-- Organisations list -->
+        <div class="nav-section">
+          <div class="nav-section-title">Organisations</div>
+          <div id="orgsList"></div>
+        </div>
+
+        <!-- Gestion section -->
+        <div class="nav-section" style="margin-top:var(--space-lg);padding-top:var(--space-lg);border-top:1px solid var(--border-subtle);">
+          <div class="nav-section-title">Gestion</div>
+
+          <button class="nav-item" onclick="showModerationView()" data-testid="sidebar-moderation-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+            </svg>
+            <span class="nav-item-text">Mod\u00e9ration notifs</span>
+            <span class="nav-badge" id="modPendingBadgeSidebar">0</span>
+          </button>
+
+          <button class="nav-item" onclick="showPayoutsView()" data-testid="sidebar-payouts-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2.5"/>
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+            </svg>
+            <span class="nav-item-text">Demandes virements</span>
+            <span class="nav-badge nav-badge-purple" id="payoutsPendingBadge">0</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <!-- Notification bell - always visible -->
+        <div class="sidebar-bell-row">
+          <span class="sidebar-bell-label">Notifications</span>
+          <span data-gate-bell></span>
+        </div>
+
+        <!-- Global stats -->
+        <div style="margin-bottom:var(--space-md);">
+          <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:var(--space-xs);">Statistiques globales</div>
+          <div style="display:flex;flex-direction:column;gap:var(--space-xs);">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+              <span style="color:var(--text-secondary);">Organisations</span>
+              <span style="font-weight:600;" id="globalOrgs">0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+              <span style="color:var(--text-secondary);">\u00c9v\u00e9nements</span>
+              <span style="font-weight:600;" id="globalEvents">0</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;">
+              <span style="color:var(--text-secondary);">CA Global</span>
+              <span style="font-weight:600;color:var(--neon-purple);" id="globalRevenue">0 \u20ac</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="/" class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="nav-item-text">Retour au site</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+      <!-- \u00c9tat: Aucune orga s\u00e9lectionn\u00e9e -->
+      <div id="noOrgSelected" style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:var(--space-xl);">
+        <div style="width:80px;height:80px;border-radius:50%;background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:var(--space-lg);">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(168,85,247,0.6)" stroke-width="1.5">
+            <rect width="16" height="20" x="4" y="2" rx="2" ry="2"/>
+            <path d="M9 22v-4h6v4"/>
+            <path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/>
+            <path d="M12 10h.01"/><path d="M12 14h.01"/>
+          </svg>
+        </div>
+        <div style="font-size:1.25rem;font-weight:700;margin-bottom:var(--space-sm);">S\u00e9lectionnez une organisation</div>
+        <div style="font-size:0.9rem;color:var(--text-muted);margin-bottom:var(--space-xl);text-align:center;max-width:400px;">Cliquez sur une organisation dans la barre lat\u00e9rale pour voir ses d\u00e9tails, ou utilisez les raccourcis ci-dessous.</div>
+        <div style="display:flex;gap:var(--space-md);flex-wrap:wrap;justify-content:center;">
+          <button class="admin-btn admin-btn-primary" onclick="openCreateOrgModal()" data-testid="create-org-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Cr\u00e9er une organisation
+          </button>
+          <button class="admin-btn admin-btn-secondary" onclick="showModerationView()" data-testid="open-moderation-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+            Mod\u00e9ration notifications
+            <span id="modPendingBadge" class="nav-badge" style="margin-left:6px;">0</span>
+          </button>
+          <button class="admin-btn admin-btn-ghost" onclick="showPayoutsView()" data-testid="open-payouts-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2.5"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            Demandes de virement
+          </button>
+        </div>
+      </div>
+
+      <!-- Vue: Mod\u00e9ration des notifications -->
+      <div id="moderationView" style="display:none;padding:var(--space-xl);">
+        <header class="admin-header" style="margin-bottom:var(--space-lg);">
+          <div>
+            <h1 class="admin-header-title" style="display:flex;align-items:center;gap:var(--space-sm);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+              </svg>
+              Mod\u00e9ration des notifications
+            </h1>
+            <p style="color:var(--text-muted);font-size:0.85rem;">Approuvez ou refusez les notifications envoy\u00e9es par les organisateurs avant qu'elles n'atteignent leurs abonn\u00e9s.</p>
+          </div>
+          <div class="admin-header-actions">
+            <button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="hideModerationView()" data-testid="close-moderation-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              Retour
+            </button>
+          </div>
+        </header>
+        <div class="admin-content">
+          <div id="moderationList" class="gate-stagger" data-stagger-animation="fadeInUp"></div>
+        </div>
+      </div>
+
+      <!-- Vue: Demandes de virement -->
+      <div id="payoutsView" style="display:none;padding:var(--space-xl);">
+        <header class="admin-header" style="margin-bottom:var(--space-lg);">
+          <div>
+            <h1 class="admin-header-title" style="display:flex;align-items:center;gap:var(--space-sm);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2.5"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+              </svg>
+              Demandes de virement
+            </h1>
+            <p style="color:var(--text-muted);font-size:0.85rem;">G\u00e9rez toutes les demandes de virement des organisateurs.</p>
+          </div>
+          <div class="admin-header-actions">
+            <select class="form-input" id="payoutsFilterStatus" style="width:auto;padding:8px 12px;font-size:0.85rem;" onchange="filterPayouts()">
+              <option value="PENDING" selected>En attente</option>
+              <option value="APPROVED">Approuv\u00e9s</option>
+              <option value="REJECTED">Refus\u00e9s</option>
+              <option value="all">Tous</option>
+            </select>
+            <button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="hidePayoutsView()" data-testid="close-payouts-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              Retour
+            </button>
+          </div>
+        </header>
+        <div class="admin-content">
+          <!-- Summary stats -->
+          <div class="stats-grid" style="margin-bottom:var(--space-xl);">
+            <div class="stat-card gate-hover-lift">
+              <div class="stat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="stat-value" id="payoutsStatPending">0</div>
+              <div class="stat-label">En attente</div>
+            </div>
+            <div class="stat-card gate-hover-lift">
+              <div class="stat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="stat-value" id="payoutsStatPaid">0</div>
+              <div class="stat-label">Approuv\u00e9s</div>
+            </div>
+            <div class="stat-card gate-hover-lift">
+              <div class="stat-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div class="stat-value" id="payoutsStatTotal">0 \u20ac</div>
+              <div class="stat-label">Montant total</div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Organisation</th>
+                    <th>Montant</th>
+                    <th>Date demande</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="payoutsList">
+                  <tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Chargement\u2026</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vue: Organisation s\u00e9lectionn\u00e9e -->
+      <div id="orgView" style="display:none;">
+
+        <!-- Header -->
+        <header class="admin-header">
+          <div style="display:flex;align-items:center;gap:var(--space-md);">
+            <div style="width:48px;height:48px;border-radius:var(--radius-md);background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.25rem;" id="selectedOrgLogo">G</div>
+            <div>
+              <h1 class="admin-header-title" id="selectedOrgName">Organisation</h1>
+              <p style="font-size:0.8rem;color:var(--text-muted);" id="selectedOrgSiret">SIRET: ---</p>
+            </div>
+          </div>
+          <div class="admin-header-actions">
+            <button class="admin-btn admin-btn-success admin-btn-sm" id="btnValidate" onclick="validateOrg()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Valider
+            </button>
+            <button class="admin-btn admin-btn-secondary admin-btn-sm" id="btnSuspend" onclick="suspendOrg()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              Suspendre
+            </button>
+            <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteOrg()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Supprimer
+            </button>
+          </div>
+        </header>
+
+        <!-- Content -->
+        <div class="admin-content">
+
+          <!-- Tabs -->
+          <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="overview" onclick="switchTab('overview')">Vue d'ensemble</button>
+            <button class="admin-tab" data-tab="events" onclick="switchTab('events')">Év\u00e9nements</button>
+            <button class="admin-tab" data-tab="finance" onclick="switchTab('finance')">Finances</button>
+            <button class="admin-tab" data-tab="settings" onclick="switchTab('settings')">Param\u00e8tres</button>
+          </div>
+
+          <!-- Tab: Vue d'ensemble -->
+          <div id="tabOverview" class="page-content">
+            <div class="stats-grid gate-stagger" data-stagger-animation="fadeInUp">
+              <div class="stat-card gate-hover-lift">
+                <div class="stat-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="stat-value" id="orgStatEvents">0</div>
+                <div class="stat-label">Év\u00e9nements</div>
+              </div>
+              <div class="stat-card gate-hover-lift">
+                <div class="stat-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+                </div>
+                <div class="stat-value" id="orgStatTickets">0</div>
+                <div class="stat-label">Billets vendus</div>
+              </div>
+              <div class="stat-card gate-hover-lift">
+                <div class="stat-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="stat-value" id="orgStatRevenue">0 \u20ac</div>
+                <div class="stat-label">Chiffre d'affaires</div>
+              </div>
+              <div class="stat-card gate-hover-lift">
+                <div class="stat-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </div>
+                <div class="stat-value" id="orgStatFill">0%</div>
+                <div class="stat-label">Taux de remplissage</div>
+              </div>
+            </div>
+
+            <div class="admin-card gate-reveal" data-animate="fadeInUp">
+              <div class="admin-card-header">
+                <div class="admin-card-title" style="display:flex;align-items:center;gap:8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Derniers \u00e9v\u00e9nements
+                </div>
+                <button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="switchTab('events')">Voir tout \u2192</button>
+              </div>
+              <div id="recentEventsList"></div>
+            </div>
+
+            <div class="admin-card gate-reveal" data-animate="fadeInUp">
+              <div class="admin-card-header">
+                <div class="admin-card-title" style="display:flex;align-items:center;gap:8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  Activit\u00e9 r\u00e9cente
+                </div>
+              </div>
+              <div id="activityList">
+                <p style="color:var(--text-muted);font-size:0.875rem;">Aucune activit\u00e9 r\u00e9cente</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: \u00c9v\u00e9nements -->
+          <div id="tabEvents" class="page-content" style="display:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xl);">
+              <h2 style="font-size:1.25rem;font-weight:600;">\u00c9v\u00e9nements de l'organisation</h2>
+              <button class="admin-btn admin-btn-primary admin-btn-sm" onclick="createEventForOrg()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Cr\u00e9er un \u00e9v\u00e9nement
+              </button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--space-lg);" id="orgEventsList"></div>
+            <div id="noOrgEvents" class="admin-empty" style="display:none;">
+              <div class="admin-empty-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.4;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="admin-empty-title">Aucun \u00e9v\u00e9nement</div>
+              <div class="admin-empty-text">Cette organisation n'a pas encore cr\u00e9\u00e9 d'\u00e9v\u00e9nement</div>
+            </div>
+          </div>
+
+          <!-- Tab: Finances -->
+          <div id="tabFinance" class="page-content" style="display:none;">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div class="stat-value" id="financeTotal">0 \u20ac</div>
+                <div class="stat-label">CA Total</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+                <div class="stat-value" id="financePaid">0 \u20ac</div>
+                <div class="stat-label">D\u00e9j\u00e0 vers\u00e9</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="stat-value" id="financePending">0 \u20ac</div>
+                <div class="stat-label">En attente</div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                Informations bancaires (RIB)
+              </div>
+              <div style="background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:var(--space-lg);">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-lg);">
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:var(--space-xs);text-transform:uppercase;">IBAN</div>
+                    <div style="font-weight:500;" id="ribIban">Non renseign\u00e9</div>
+                  </div>
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:var(--space-xs);text-transform:uppercase;">BIC</div>
+                    <div style="font-weight:500;" id="ribBic">Non renseign\u00e9</div>
+                  </div>
+                  <div style="grid-column:span 2;">
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:var(--space-xs);text-transform:uppercase;">Titulaire</div>
+                    <div style="font-weight:500;" id="ribHolder">Non renseign\u00e9</div>
+                  </div>
+                </div>
+              </div>
+              <button class="admin-btn admin-btn-secondary admin-btn-sm" style="margin-top:var(--space-md);" onclick="editRib()">Modifier le RIB</button>
+            </div>
+
+            <div class="admin-card">
+              <div class="admin-card-header">
+                <div class="admin-card-title" style="display:flex;align-items:center;gap:8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2.5"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                  Demandes de virement
+                </div>
+                <button class="admin-btn admin-btn-ghost admin-btn-sm" onclick="showPayoutsView()">Voir tout \u2192</button>
+              </div>
+              <div class="admin-table-container">
+                <table class="admin-table">
+                  <thead><tr><th>Date</th><th>Montant</th><th>Statut</th><th>Actions</th></tr></thead>
+                  <tbody id="payoutRequestsList">
+                    <tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Aucune demande</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Param\u00e8tres -->
+          <div id="tabSettings" class="page-content" style="display:none;">
+            <div class="form-section">
+              <div class="form-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/></svg>
+                Informations de l'organisation
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Nom de l'organisation</label>
+                  <input type="text" class="form-input" id="settingsName">
+                </div>
+                <div class="form-group">
+                  <label>SIRET (non modifiable)</label>
+                  <input type="text" class="form-input" id="settingsSiret" disabled>
+                </div>
+                <div class="form-group">
+                  <label>Email de contact</label>
+                  <input type="email" class="form-input" id="settingsEmail">
+                </div>
+                <div class="form-group">
+                  <label>T\u00e9l\u00e9phone</label>
+                  <input type="tel" class="form-input" id="settingsPhone">
+                </div>
+                <div class="form-group full">
+                  <label>Adresse</label>
+                  <input type="text" class="form-input" id="settingsAddress">
+                </div>
+                <div class="form-group full">
+                  <label>Description / bio publique</label>
+                  <textarea class="form-input" id="settingsDescription" rows="3" placeholder="Visible sur la page publique de l'orga"></textarea>
+                </div>
+                <div class="form-group full">
+                  <label>Logo</label>
+                  <div style="display:flex;gap:var(--space-lg);align-items:center;">
+                    <div style="width:80px;height:80px;border-radius:var(--radius-md);background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;" id="settingsLogoPreview">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>
+                    </div>
+                    <div style="flex:1;">
+                      <input type="file" class="form-input" id="settingsLogo" accept="image/*">
+                      <p style="font-size:0.7rem;color:var(--text-muted);margin-top:var(--space-xs);">Format recommand\u00e9: PNG ou JPG, 200x200px minimum</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:var(--space-lg);display:flex;justify-content:flex-end;">
+                <button class="admin-btn admin-btn-primary" onclick="saveOrgSettings()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Enregistrer
+                </button>
+              </div>
+            </div>
+
+            <!-- Page publique + r\u00e9seaux sociaux -->
+            <div class="form-section gate-reveal" data-animate="fadeInUp">
+              <div class="form-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                Page publique & r\u00e9seaux sociaux
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Slug de page publique</label>
+                  <input type="text" class="form-input" id="settingsPublicSlug" placeholder="paris-techno">
+                </div>
+                <div class="form-group">
+                  <label>Visibilit\u00e9 publique</label>
+                  <select class="form-input" id="settingsIsPublic">
+                    <option value="1">Page publique</option>
+                    <option value="0">Priv\u00e9e</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Banni\u00e8re (URL)</label>
+                  <input type="url" class="form-input" id="settingsBannerUrl" placeholder="https://\u2026/banner.jpg">
+                </div>
+                <div class="form-group">
+                  <label>Couleur d'accent</label>
+                  <input type="color" class="form-input" id="settingsCoverColor" value="#a855f7" style="height:48px;padding:4px;">
+                </div>
+                <div class="form-group">
+                  <label>Instagram</label>
+                  <input type="text" class="form-input" id="settingsInstagramUrl" placeholder="@\u2026">
+                </div>
+                <div class="form-group">
+                  <label>TikTok</label>
+                  <input type="text" class="form-input" id="settingsTiktokUrl" placeholder="@\u2026">
+                </div>
+                <div class="form-group">
+                  <label>Facebook</label>
+                  <input type="url" class="form-input" id="settingsFacebookUrl">
+                </div>
+                <div class="form-group">
+                  <label>X / Twitter</label>
+                  <input type="url" class="form-input" id="settingsTwitterUrl">
+                </div>
+                <div class="form-group">
+                  <label>YouTube</label>
+                  <input type="url" class="form-input" id="settingsYoutubeUrl">
+                </div>
+                <div class="form-group">
+                  <label>Site web</label>
+                  <input type="url" class="form-input" id="settingsWebsiteUrl">
+                </div>
+              </div>
+              <div style="margin-top:var(--space-lg);display:flex;justify-content:flex-end;gap:var(--space-sm);">
+                <a class="admin-btn admin-btn-ghost" id="settingsPublicLinkOpen" target="_blank" rel="noopener">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  Voir la page publique
+                </a>
+                <button class="admin-btn admin-btn-primary" onclick="saveOrgSettings()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  Enregistrer la page publique
+                </button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-title" style="display:flex;align-items:center;gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Compte administrateur
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Email du compte admin</label>
+                  <input type="email" class="form-input" id="settingsAdminEmail" disabled>
+                </div>
+                <div class="form-group">
+                  <label>Statut du compte</label>
+                  <div style="padding:12px 0;" id="settingsAdminStatus">-</div>
+                </div>
+              </div>
+              <button class="admin-btn admin-btn-secondary admin-btn-sm" onclick="resetOrgPassword()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                R\u00e9initialiser le mot de passe
+              </button>
+            </div>
+
+            <div class="form-section" style="border-color:#ef4444;">
+              <div class="form-title" style="color:#ef4444;display:flex;align-items:center;gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Zone dangereuse
+              </div>
+              <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:var(--space-md);">Ces actions sont irr\u00e9versibles. Proc\u00e9dez avec pr\u00e9caution.</p>
+              <div style="display:flex;gap:var(--space-md);flex-wrap:wrap;">
+                <button class="admin-btn admin-btn-secondary admin-btn-sm" onclick="suspendOrg()">Suspendre l'organisation</button>
+                <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteOrg()">Supprimer d\u00e9finitivement</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Cr\u00e9er Organisation -->
+  <div class="admin-modal-overlay" id="createOrgModal">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h2 class="admin-modal-title">Cr\u00e9er une organisation</h2>
+        <button class="admin-modal-close" onclick="closeCreateOrgModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="form-group">
+          <label>Nom de l'organisation *</label>
+          <input type="text" class="form-input" id="newOrgName" placeholder="Ex: Association Festive">
+        </div>
+        <div class="form-group">
+          <label>SIRET *</label>
+          <input type="text" class="form-input" id="newOrgSiret" placeholder="Ex: 123 456 789 00012" maxlength="17">
+        </div>
+        <div class="form-group">
+          <label>Email de contact *</label>
+          <input type="email" class="form-input" id="newOrgEmail" placeholder="contact@organisation.fr">
+        </div>
+        <div class="form-group">
+          <label>T\u00e9l\u00e9phone</label>
+          <input type="tel" class="form-input" id="newOrgPhone" placeholder="06 12 34 56 78">
+        </div>
+        <div class="form-group">
+          <label>Logo (optionnel)</label>
+          <input type="file" class="form-input" id="newOrgLogo" accept="image/*">
+        </div>
+        <div style="background:rgba(168,85,247,0.1);border:1px solid rgba(168,85,247,0.3);border-radius:var(--radius-lg);padding:var(--space-lg);margin-top:var(--space-lg);">
+          <h4 style="font-size:0.875rem;font-weight:600;color:var(--neon-purple);margin-bottom:var(--space-sm);display:flex;align-items:center;gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Compte administrateur
+          </h4>
+          <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:var(--space-md);">Un compte admin sera cr\u00e9\u00e9 automatiquement avec les acc\u00e8s suivants :</p>
+          <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:var(--space-md);">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:var(--space-xs);">Email</div>
+            <div style="font-size:0.875rem;font-family:monospace;" id="previewAdminEmail">admin@organisation.fr</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin:var(--space-md) 0 var(--space-xs);">Mot de passe temporaire</div>
+            <div style="font-size:0.875rem;font-family:monospace;display:flex;align-items:center;gap:var(--space-sm);">
+              <span id="previewTempPassword">********</span>
+              <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" onclick="generateTempPassword()">G\u00e9n\u00e9rer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="admin-modal-footer">
+        <button class="admin-btn admin-btn-secondary" onclick="closeCreateOrgModal()">Annuler</button>
+        <button class="admin-btn admin-btn-primary" onclick="createOrganization()">Cr\u00e9er l'organisation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Modifier le RIB -->
+  <div class="admin-modal-overlay" id="editRibModal">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h2 class="admin-modal-title">Modifier le RIB</h2>
+        <button class="admin-modal-close" onclick="closeEditRibModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="form-group"><label>IBAN *</label><input type="text" class="form-input" id="editRibIban" placeholder="FR76 1234 5678 9012 3456 7890 123"></div>
+        <div class="form-group"><label>BIC *</label><input type="text" class="form-input" id="editRibBic" placeholder="BNPAFRPP"></div>
+        <div class="form-group"><label>Titulaire du compte *</label><input type="text" class="form-input" id="editRibHolder" placeholder="Nom du titulaire"></div>
+      </div>
+      <div class="admin-modal-footer">
+        <button class="admin-btn admin-btn-secondary" onclick="closeEditRibModal()">Annuler</button>
+        <button class="admin-btn admin-btn-primary" onclick="saveRib()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="admin-toast-container" id="toastContainer"></div>
+
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/gate-animations.js"></script>
+  <script src="/assets/js/gate-notifications.js"></script>
+  <script>
+    // ============ TOAST HELPER ============
+    function showToast(message, type = 'info') {
+      if (typeof Toast !== 'undefined') { Toast[type](message); return; }
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'admin-toast';
+      const colors = { error: 'pink', success: 'green', info: 'purple' };
+      toast.innerHTML = `<span style="color:var(--neon-${colors[type] || 'purple'});">&#9679;</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    // ============ MOBILE SIDEBAR ============
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('mobile-open');
+      if (overlay) overlay.classList.toggle('active');
+    }
+
+    // ============ STATE ============
+    let currentUser = null;
+    let organizations = [];
+    let selectedOrg = null;
+    let selectedOrgEvents = [];
+    let tempPassword = '';
+    let allPayouts = [];
+
+    // ============ INIT ============
+    (async () => {
+      try {
+        currentUser = await Auth.init();
+        if (!currentUser) { window.location.href = '/auth.html'; return; }
+        if (currentUser.role !== 'SUPER_ADMIN') { window.location.href = '/admin/index.html'; return; }
+
+        await loadOrganizations();
+        await loadGlobalStats();
+
+        document.getElementById('loadingScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'flex';
+
+        if (window.location.hash === '#notifications-moderation') {
+          setTimeout(showModerationView, 300);
+        } else {
+          setTimeout(() => { refreshModerationBadge(); refreshPayoutsBadge(); }, 800);
+        }
+      } catch (err) {
+        console.error('Init error:', err);
+        showToast('Erreur de chargement', 'error');
+      }
+    })();
+
+    // ============ ESCAPE HTML ============
+    function escapeHTML(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ============ DATE FORMAT ============
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      return new Date(dateStr).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    // ============ VIEW SWITCHING ============
+    function showView(viewId) {
+      ['noOrgSelected','moderationView','payoutsView','orgView'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      const el = document.getElementById(viewId);
+      if (el) el.style.display = viewId === 'noOrgSelected' ? 'flex' : 'block';
+    }
+
+    // ============ ORGANIZATIONS ============
+    async function loadOrganizations() {
+      try {
+        const response = await fetchAPI('/organizations.php?action=list_all');
+        organizations = Array.isArray(response) ? response : (response.organizations || []);
+        renderOrgsList();
+      } catch (err) {
+        console.error('Load orgs error:', err);
+        organizations = [];
+        renderOrgsList();
+      }
+    }
+
+    function renderOrgsList() {
+      const container = document.getElementById('orgsList');
+      container.innerHTML = '';
+      if (organizations.length === 0) {
+        container.innerHTML = '<div style="padding:var(--space-lg);text-align:center;color:var(--text-muted);font-size:0.8rem;">Aucune organisation</div>';
+        return;
+      }
+      const statusColors = { 'VALIDATED': 'success', 'SUSPENDED': 'error', 'PENDING': 'warning' };
+      const statusLabels = { 'VALIDATED': 'Valid\u00e9e', 'SUSPENDED': 'Suspendue', 'PENDING': 'En attente' };
+      organizations.forEach(org => {
+        const card = document.createElement('div');
+        card.className = 'org-card' + (selectedOrg?.org_id === org.org_id ? ' active' : '');
+        card.onclick = () => selectOrganization(org.org_id);
+        const initial = (org.name || 'O').charAt(0).toUpperCase();
+        card.innerHTML = `
+          <div class="org-avatar">${org.logo ? `<img src="${org.logo}" alt="${escapeHTML(org.name)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">` : initial}</div>
+          <div class="org-info">
+            <div class="org-name">${escapeHTML(org.name || 'Sans nom')}</div>
+            <div class="org-meta">
+              <span>${org.event_count || 0} evt</span>
+              <span class="admin-badge admin-badge-${statusColors[org.status] || 'info'}">${statusLabels[org.status] || org.status}</span>
+            </div>
+          </div>`;
+        container.appendChild(card);
+      });
+    }
+
+    async function selectOrganization(orgId) {
+      try {
+        const org = organizations.find(o => o.org_id === orgId);
+        if (!org) return;
+        selectedOrg = org;
+        renderOrgsList();
+        showView('orgView');
+
+        const initial = (org.name || 'O').charAt(0).toUpperCase();
+        document.getElementById('selectedOrgLogo').innerHTML = org.logo
+          ? `<img src="${org.logo}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.style.display='none';this.parentNode.textContent='${initial}'">`
+          : initial;
+        document.getElementById('selectedOrgName').textContent = org.name || 'Organisation';
+        document.getElementById('selectedOrgSiret').textContent = `SIRET: ${org.siret || 'Non renseign\u00e9'}`;
+
+        // Validate/Suspend buttons
+        document.getElementById('btnValidate').style.display = org.status === 'VALIDATED' ? 'none' : 'inline-flex';
+        const btnSuspend = document.getElementById('btnSuspend');
+        if (org.status === 'SUSPENDED') {
+          btnSuspend.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> R\u00e9activer`;
+        } else {
+          btnSuspend.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Suspendre`;
+        }
+
+        await Promise.all([loadOrgOverview(), loadOrgEvents(), loadOrgFinance(), loadOrgSettings()]);
+        switchTab('overview');
+      } catch (err) {
+        console.error('Select org error:', err);
+        showToast('Erreur chargement organisation', 'error');
+      }
+    }
+
+    // ============ GLOBAL STATS ============
+    async function loadGlobalStats() {
+      try {
+        const stats = await fetchAPI('/analytics.php?action=global_stats');
+        document.getElementById('globalOrgs').textContent = stats.total_orgs || organizations.length;
+        document.getElementById('globalEvents').textContent = stats.total_events || 0;
+        document.getElementById('globalRevenue').textContent = `${(stats.total_revenue || 0).toLocaleString('fr-FR')} \u20ac`;
+      } catch (err) {
+        document.getElementById('globalOrgs').textContent = organizations.length;
+      }
+    }
+
+    // ============ TABS ============
+    function switchTab(tabId) {
+      document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === tabId));
+      document.querySelectorAll('.page-content').forEach(content => content.style.display = 'none');
+      const tabContent = document.getElementById('tab' + tabId.charAt(0).toUpperCase() + tabId.slice(1));
+      if (tabContent) {
+        tabContent.style.display = 'block';
+        tabContent.classList.remove('animate__animated', 'animate__fadeIn');
+        void tabContent.offsetWidth;
+        tabContent.classList.add('animate__animated', 'animate__fadeIn', 'animate__faster');
+      }
+    }
+
+    // ============ OVERVIEW TAB ============
+    async function loadOrgOverview() {
+      if (!selectedOrg) return;
+      try {
+        const stats = await fetchAPI(`/analytics.php?action=org_stats&org_id=${selectedOrg.org_id}`);
+        document.getElementById('orgStatEvents').textContent = stats.total_events || 0;
+        document.getElementById('orgStatTickets').textContent = stats.total_tickets || 0;
+        document.getElementById('orgStatRevenue').textContent = `${(stats.total_revenue || 0).toLocaleString('fr-FR')} \u20ac`;
+        document.getElementById('orgStatFill').textContent = `${stats.fill_rate || 0}%`;
+      } catch (err) { console.error('Load org overview error:', err); }
+
+      const recentContainer = document.getElementById('recentEventsList');
+      if (selectedOrgEvents.length === 0) {
+        recentContainer.innerHTML = '<p style="color:var(--text-muted);font-size:0.875rem;padding:var(--space-md);">Aucun \u00e9v\u00e9nement</p>';
+      } else {
+        recentContainer.innerHTML = selectedOrgEvents.slice(0, 3).map(e => `
+          <div class="event-card-admin">
+            <img src="${e.image || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=100'}" class="event-card-admin-image" onerror="this.src='https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=100'">
+            <div class="event-card-admin-content">
+              <div class="event-card-admin-title">${escapeHTML(e.title)}</div>
+              <div class="event-card-admin-meta"><span>${formatDate(e.date_start)}</span><span>${escapeHTML(e.city || 'France')}</span></div>
+            </div>
+            <span class="admin-badge admin-badge-${e.status === 'LIVE' ? 'success' : 'warning'}">${e.status}</span>
+          </div>`).join('');
+      }
+    }
+
+    // ============ EVENTS TAB ============
+    async function loadOrgEvents() {
+      if (!selectedOrg) return;
+      try {
+        const events = await fetchAPI(`/events.php?action=list_by_org&org_id=${selectedOrg.org_id}`);
+        selectedOrgEvents = Array.isArray(events) ? events : [];
+        renderOrgEvents();
+      } catch (err) {
+        console.error('Load org events error:', err);
+        selectedOrgEvents = [];
+        renderOrgEvents();
+      }
+    }
+
+    function renderOrgEvents() {
+      const container = document.getElementById('orgEventsList');
+      const noEvents = document.getElementById('noOrgEvents');
+      if (selectedOrgEvents.length === 0) {
+        container.innerHTML = '';
+        noEvents.style.display = 'block';
+        return;
+      }
+      noEvents.style.display = 'none';
+      container.innerHTML = selectedOrgEvents.map(e => `
+        <div class="admin-card" style="cursor:pointer;padding:0;overflow:hidden;" onclick="viewEventDetail('${e.event_id}')">
+          <img src="${e.image || 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400'}" style="width:100%;height:160px;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400'">
+          <div style="padding:var(--space-lg);">
+            <div style="display:flex;gap:var(--space-sm);margin-bottom:var(--space-sm);">
+              <span class="admin-badge admin-badge-${e.status === 'LIVE' ? 'success' : 'warning'}">${e.status}</span>
+              ${!e.is_public ? '<span class="admin-badge admin-badge-info">Priv\u00e9</span>' : ''}
+            </div>
+            <div style="font-weight:600;margin-bottom:var(--space-sm);">${escapeHTML(e.title)}</div>
+            <div style="display:flex;gap:var(--space-md);font-size:0.8rem;color:var(--text-muted);">
+              <span>${formatDate(e.date_start)}</span><span>${escapeHTML(e.city || '')}</span>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function viewEventDetail(eventId) {
+      window.open(`/admin/event-detail.html?id=${eventId}`, '_blank');
+    }
+
+    function createEventForOrg() {
+      if (!selectedOrg) return;
+      window.location.href = `/admin/event-create.html?org_id=${selectedOrg.org_id}`;
+    }
+
+    // ============ FINANCE TAB ============
+    async function loadOrgFinance() {
+      if (!selectedOrg) return;
+      document.getElementById('financeTotal').textContent = `${(selectedOrg.total_revenue || 0).toLocaleString('fr-FR')} \u20ac`;
+      document.getElementById('financePaid').textContent = `${(selectedOrg.total_paid || 0).toLocaleString('fr-FR')} \u20ac`;
+      document.getElementById('financePending').textContent = `${((selectedOrg.total_revenue || 0) - (selectedOrg.total_paid || 0)).toLocaleString('fr-FR')} \u20ac`;
+      document.getElementById('ribIban').textContent = selectedOrg.iban || 'Non renseign\u00e9';
+      document.getElementById('ribBic').textContent = selectedOrg.bic || 'Non renseign\u00e9';
+      document.getElementById('ribHolder').textContent = selectedOrg.bank_holder || 'Non renseign\u00e9';
+
+      try {
+        const payouts = await fetchAPI('/payouts.php?action=list');
+        const orgPayouts = Array.isArray(payouts) ? payouts.filter(p => p.org_id === selectedOrg.org_id) : [];
+        const container = document.getElementById('payoutRequestsList');
+        if (!orgPayouts.length) {
+          container.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Aucune demande</td></tr>';
+        } else {
+          container.innerHTML = orgPayouts.map(p => {
+            const pid = p.request_id || p.payout_id;
+            return `<tr>
+              <td>${formatDate(p.created_at)}</td>
+              <td>${p.amount} \u20ac</td>
+              <td><span class="admin-badge admin-badge-${p.status === 'APPROVED' ? 'success' : p.status === 'PENDING' ? 'warning' : 'error'}">${p.status === 'APPROVED' ? 'Approuv\u00e9' : p.status === 'PENDING' ? 'En attente' : 'Refus\u00e9'}</span></td>
+              <td>${p.status === 'PENDING' ? `<button class="admin-btn admin-btn-success admin-btn-sm" onclick="approvePayout('${pid}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Approuver</button>` : '-'}</td>
+            </tr>`;
+          }).join('');
+        }
+      } catch (err) { console.error('Load payouts error:', err); }
+    }
+
+    function editRib() {
+      if (!selectedOrg) return;
+      document.getElementById('editRibIban').value = selectedOrg.iban || '';
+      document.getElementById('editRibBic').value = selectedOrg.bic || '';
+      document.getElementById('editRibHolder').value = selectedOrg.bank_holder || '';
+      document.getElementById('editRibModal').classList.add('active');
+    }
+    function closeEditRibModal() { document.getElementById('editRibModal').classList.remove('active'); }
+
+    async function saveRib() {
+      if (!selectedOrg) return;
+      try {
+        await fetchAPI(`/organizations.php?action=update_rib&id=${selectedOrg.org_id}`, {
+          method: 'POST',
+          body: { iban: document.getElementById('editRibIban').value, bic: document.getElementById('editRibBic').value, bank_holder: document.getElementById('editRibHolder').value }
+        });
+        showToast('RIB mis \u00e0 jour', 'success');
+        closeEditRibModal();
+        selectedOrg.iban = document.getElementById('editRibIban').value;
+        selectedOrg.bic = document.getElementById('editRibBic').value;
+        selectedOrg.bank_holder = document.getElementById('editRibHolder').value;
+        loadOrgFinance();
+      } catch (err) { showToast(err.message || 'Erreur'); }
+    }
+
+    async function approvePayout(payoutId) {
+      if (!confirm('Approuver ce virement ?')) return;
+      try {
+        await fetchAPI(`/payouts.php?action=approve&id=${payoutId}`, { method: 'POST' });
+        showToast('Virement approuv\u00e9', 'success');
+        loadOrgFinance();
+        refreshPayoutsBadge();
+      } catch (err) { showToast(err.message || 'Erreur'); }
+    }
+
+    // ============ SETTINGS TAB ============
+    function loadOrgSettings() {
+      if (!selectedOrg) return;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+      setVal('settingsName', selectedOrg.name);
+      setVal('settingsSiret', selectedOrg.siret);
+      setVal('settingsEmail', selectedOrg.email);
+      setVal('settingsPhone', selectedOrg.phone);
+      setVal('settingsAddress', selectedOrg.address);
+      setVal('settingsDescription', selectedOrg.description);
+      setVal('settingsPublicSlug', selectedOrg.public_slug);
+      setVal('settingsBannerUrl', selectedOrg.banner_url);
+      setVal('settingsInstagramUrl', selectedOrg.instagram_url);
+      setVal('settingsFacebookUrl', selectedOrg.facebook_url);
+      setVal('settingsTiktokUrl', selectedOrg.tiktok_url);
+      setVal('settingsTwitterUrl', selectedOrg.twitter_url);
+      setVal('settingsYoutubeUrl', selectedOrg.youtube_url);
+      setVal('settingsWebsiteUrl', selectedOrg.website_url);
+      const colorEl = document.getElementById('settingsCoverColor');
+      if (colorEl) colorEl.value = selectedOrg.cover_color || '#a855f7';
+      const visEl = document.getElementById('settingsIsPublic');
+      if (visEl) visEl.value = String(selectedOrg.is_public ?? 1);
+      const linkOpenEl = document.getElementById('settingsPublicLinkOpen');
+      if (linkOpenEl) {
+        const slug = (selectedOrg.public_slug || '').trim();
+        linkOpenEl.href = '/organization.html?' + (slug ? 'slug=' + encodeURIComponent(slug) : 'id=' + selectedOrg.org_id);
+      }
+      const logoPreview = document.getElementById('settingsLogoPreview');
+      if (logoPreview && selectedOrg.logo) {
+        logoPreview.innerHTML = `<img src="${selectedOrg.logo}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" onerror="this.parentNode.innerHTML='<svg width=32 height=32 viewBox=0 0 24 24 fill=none stroke=white stroke-width=1.5><rect width=16 height=20 x=4 y=2 rx=2 ry=2/><path d=M9 22v-4h6v4/></svg>'">`;
+      }
+      const adminEmailEl = document.getElementById('settingsAdminEmail');
+      if (adminEmailEl) adminEmailEl.value = selectedOrg.admin_email || 'Non d\u00e9fini';
+      const adminStatusEl = document.getElementById('settingsAdminStatus');
+      if (adminStatusEl) adminStatusEl.innerHTML = '<span class="admin-badge admin-badge-success">Actif</span>';
+    }
+
+    async function saveOrgSettings() {
+      if (!selectedOrg) return;
+      try {
+        const getVal = (id) => document.getElementById(id)?.value ?? '';
+        await fetchAPI(`/organizations.php?action=update&id=${selectedOrg.org_id}`, {
+          method: 'POST',
+          body: {
+            name: getVal('settingsName'), email: getVal('settingsEmail'), phone: getVal('settingsPhone'),
+            address: getVal('settingsAddress'), description: getVal('settingsDescription'),
+            public_slug: getVal('settingsPublicSlug'), banner_url: getVal('settingsBannerUrl'),
+            instagram_url: getVal('settingsInstagramUrl'), facebook_url: getVal('settingsFacebookUrl'),
+            tiktok_url: getVal('settingsTiktokUrl'), twitter_url: getVal('settingsTwitterUrl'),
+            youtube_url: getVal('settingsYoutubeUrl'), website_url: getVal('settingsWebsiteUrl'),
+            cover_color: getVal('settingsCoverColor'),
+            is_public: getVal('settingsIsPublic') === '1' ? 1 : 0,
+          }
+        });
+        showToast('Param\u00e8tres enregistr\u00e9s \u2713', 'success');
+        await loadOrganizations();
+        selectOrganization(selectedOrg.org_id);
+      } catch (err) { showToast(err.message || 'Erreur'); }
+    }
+
+    async function resetOrgPassword() {
+      if (!selectedOrg) return;
+      if (!confirm('R\u00e9initialiser le mot de passe ?')) return;
+      try {
+        const result = await fetchAPI(`/organizations.php?action=reset_password&id=${selectedOrg.org_id}`, { method: 'POST' });
+        showToast('Nouveau mot de passe: ' + (result.temp_password || 'Voir email'));
+        alert('Nouveau mot de passe temporaire:\n\n' + (result.temp_password || 'Envoy\u00e9 par email'));
+      } catch (err) { showToast(err.message || 'Erreur'); }
+    }
+
+    // ============ ORG ACTIONS ============
+    async function validateOrg() {
+      if (!selectedOrg) return;
+      if (!confirm('Valider cette organisation ?')) return;
+      try {
+        await fetchAPI(`/organizations.php?action=validate&id=${selectedOrg.org_id}`, { method: 'POST' });
+        showToast('Organisation valid\u00e9e', 'success');
+        await loadOrganizations();
+        selectOrganization(selectedOrg.org_id);
+      } catch (err) { showToast(err.message || 'Erreur'); }
+    }
+
+    async function suspendOrg() {
+      if (!selectedOrg) return;
+      const action = selectedOrg.status === 'SUSPENDED' ? 'r\u00e9activer' : 'suspendre';
+      if (!confirm(`Voulez-vous ${action} cette organisation ?`)) return;
+      try {
+        const endpoint = selectedOrg.status === 'SUSPENDED' ? 'reactivate' : 'suspend';
+        await fetchAPI(`/organizations.php?action=${endpoint}&id=${selectedOrg.org_id}`, { method: 'POST' });
+        showToast(`Organisation ${action === 'r\u00e9activer' ? 'r\u00e9activ\u00e9e' : 'suspendue'}`);
+        await loadOrganizations();
+        selectOrganization(selectedOrg.org_id);
+      } catch (err) { showToast(err.message || 'Erreur'); }
+    }
+
+    async function deleteOrg() {
+      if (!selectedOrg) return;
+      const confirmText = prompt('Pour supprimer cette organisation, tapez son nom:\n\n' + selectedOrg.name);
+      if (confirmText !== selectedOrg.name) { showToast('Nom incorrect, suppression annul\u00e9e', 'info'); return; }
+      try {
+        await fetchAPI(`/organizations.php?action=delete&id=${selectedOrg.org_id}`, { method: 'DELETE' });
+        showToast('Organisation supprim\u00e9e', 'success');
+        selectedOrg = null;
+        showView('noOrgSelected');
+        await loadOrganizations();
+      } catch (err) { showToast(err.message || 'Erreur'); }
+    }
+
+    // ============ CREATE ORG MODAL ============
+    function openCreateOrgModal() {
+      generateTempPassword();
+      document.getElementById('createOrgModal').classList.add('active');
+      document.getElementById('newOrgEmail').addEventListener('input', function() {
+        document.getElementById('previewAdminEmail').textContent = this.value || 'admin@organisation.fr';
+      });
+    }
+    function closeCreateOrgModal() {
+      document.getElementById('createOrgModal').classList.remove('active');
+      ['newOrgName','newOrgSiret','newOrgEmail','newOrgPhone'].forEach(id => { document.getElementById(id).value = ''; });
+    }
+    function generateTempPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      tempPassword = Array.from({length: 12}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      document.getElementById('previewTempPassword').textContent = tempPassword;
+    }
+    async function createOrganization() {
+      const name = document.getElementById('newOrgName').value.trim();
+      const siret = document.getElementById('newOrgSiret').value.trim();
+      const email = document.getElementById('newOrgEmail').value.trim();
+      const phone = document.getElementById('newOrgPhone').value.trim();
+      if (!name || !siret || !email) { showToast('Remplissez les champs obligatoires', 'error'); return; }
+      if (!tempPassword) generateTempPassword();
+      try {
+        const result = await fetchAPI('/organizations.php?action=create', {
+          method: 'POST',
+          body: { name, siret, email, phone, temp_password: tempPassword }
+        });
+        showToast('Organisation cr\u00e9\u00e9e', 'success');
+        closeCreateOrgModal();
+        alert(`Organisation cr\u00e9\u00e9e avec succ\u00e8s!\n\nEmail: ${email}\nMot de passe: ${tempPassword}\n\nCommuniquez ces identifiants \u00e0 l'organisation.`);
+        await loadOrganizations();
+        if (result.org_id) selectOrganization(result.org_id);
+      } catch (err) { showToast(err.message || 'Erreur lors de la cr\u00e9ation'); }
+    }
+
+    // ============ MODERATION DES NOTIFICATIONS ============
+    function showModerationView() {
+      showView('moderationView');
+      window.location.hash = 'notifications-moderation';
+      loadModerationQueue();
+    }
+    function hideModerationView() {
+      showView('noOrgSelected');
+      if (window.location.hash) history.replaceState(null, '', window.location.pathname);
+    }
+
+    async function loadModerationQueue() {
+      const list = document.getElementById('moderationList');
+      list.innerHTML = '<div class="admin-empty" style="padding:var(--space-2xl);"><div class="admin-empty-title">Chargement\u2026</div></div>';
+      try {
+        const data = await fetchAPI('/notifications.php?action=list_pending_moderation');
+        const items = data.pending || [];
+        updateModerationBadges(items.length);
+        if (!items.length) {
+          list.innerHTML = `<div class="admin-empty" style="padding:var(--space-2xl);">
+            <div class="admin-empty-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.4;"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div class="admin-empty-title">Aucune notification en attente</div>
+            <div class="admin-empty-text">Tout est \u00e0 jour.</div>
+          </div>`;
+          return;
+        }
+        list.innerHTML = items.map(it => `
+          <div class="admin-card" data-testid="moderation-item-${it.batch_id || it.notification_id}" style="padding:var(--space-lg);margin-bottom:var(--space-md);">
+            <div style="display:flex;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap;align-items:flex-start;">
+              <div style="flex:1;min-width:240px;">
+                <div style="display:flex;align-items:center;gap:var(--space-sm);margin-bottom:6px;">
+                  <span style="font-size:1.5rem;">${it.icon || '\uD83D\uDCE2'}</span>
+                  <strong style="font-size:1.05rem;">${escapeHTML(it.title)}</strong>
+                  <span style="background:var(--bg-tertiary,#111);padding:2px 8px;border-radius:999px;font-size:0.7rem;color:var(--text-muted);">${it.recipients_count} destinataire(s)</span>
+                </div>
+                <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:6px;white-space:pre-wrap;">${escapeHTML(it.message || '')}</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">
+                  Par <strong>${escapeHTML(it.sender_name || it.sender_email || '?')}</strong>
+                  ${it.org_display_name || it.org_name ? ' &middot; ' + escapeHTML(it.org_display_name || it.org_name) : ''}
+                  &middot; ${formatDate(it.created_at)}
+                </div>
+              </div>
+              <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
+                <button class="admin-btn admin-btn-success admin-btn-sm" onclick="moderateBatch('${it.batch_id || ''}','${it.notification_id}','approve')" data-testid="approve-btn-${it.batch_id || it.notification_id}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Approuver
+                </button>
+                <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="moderateBatch('${it.batch_id || ''}','${it.notification_id}','reject')" data-testid="reject-btn-${it.batch_id || it.notification_id}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  Refuser
+                </button>
+              </div>
+            </div>
+          </div>`).join('');
+      } catch (err) {
+        list.innerHTML = `<div class="admin-empty" style="padding:var(--space-2xl);"><div class="admin-empty-title">Erreur de chargement</div><div class="admin-empty-text">${escapeHTML(err.message || '')}</div></div>`;
+      }
+    }
+
+    async function moderateBatch(batchId, notifId, decision) {
+      let reason = '';
+      if (decision === 'reject') {
+        reason = prompt('Motif du refus (facultatif) :') || '';
+        if (reason === null) return;
+      }
+      const body = { decision, reason };
+      if (batchId) body.batch_id = batchId; else body.id = notifId;
+      try {
+        await fetchAPI('/notifications.php?action=moderate', { method: 'POST', body });
+        showToast(decision === 'approve' ? 'Notification approuv\u00e9e' : 'Notification refus\u00e9e', 'success');
+        loadModerationQueue();
+      } catch (err) { showToast(err.message || 'Erreur', 'error'); }
+    }
+
+    function updateModerationBadges(n) {
+      ['modPendingBadge','modPendingBadgeSidebar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = n;
+        el.classList.toggle('visible', n > 0);
+      });
+    }
+
+    async function refreshModerationBadge() {
+      try {
+        const data = await fetchAPI('/notifications.php?action=list_pending_moderation');
+        updateModerationBadges((data.pending || []).length);
+      } catch (e) {}
+    }
+    setInterval(refreshModerationBadge, 60000);
+
+    // ============ DEMANDES DE VIREMENT (GLOBAL) ============
+    function showPayoutsView() {
+      showView('payoutsView');
+      loadPayoutsQueue();
+    }
+    function hidePayoutsView() {
+      showView('noOrgSelected');
+    }
+
+    async function loadPayoutsQueue() {
+      const tbody = document.getElementById('payoutsList');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">Chargement\u2026</td></tr>';
+      try {
+        const data = await fetchAPI('/payouts.php?action=list');
+        allPayouts = Array.isArray(data) ? data : [];
+        filterPayouts();
+        updatePayoutStats();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--neon-pink);">Erreur: ${escapeHTML(err.message || 'Impossible de charger')}</td></tr>`;
+      }
+    }
+
+    function filterPayouts() {
+      const statusFilter = document.getElementById('payoutsFilterStatus')?.value || 'PENDING';
+      const filtered = statusFilter === 'all' ? allPayouts : allPayouts.filter(p => p.status === statusFilter);
+      renderPayoutsList(filtered);
+    }
+
+    function renderPayoutsList(payouts) {
+      const tbody = document.getElementById('payoutsList');
+      if (!payouts || payouts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:var(--space-xl);">Aucune demande trouv\u00e9e</td></tr>';
+        return;
+      }
+      tbody.innerHTML = payouts.map(p => {
+        const orgName = p.org_display_name || p.org_name || 'Organisation inconnue';
+        const statusBadge = p.status === 'APPROVED' ? 'success' : p.status === 'PENDING' ? 'warning' : 'error';
+        const statusLabel = p.status === 'APPROVED' ? 'Approuv\u00e9' : p.status === 'PENDING' ? 'En attente' : 'Refus\u00e9';
+        const pid = p.request_id || p.payout_id;
+        return `<tr>
+          <td>
+            <div class="payouts-org-cell">${escapeHTML(orgName)}</div>
+            ${p.event_title ? `<div class="payouts-org-event">${escapeHTML(p.event_title)}</div>` : ''}
+          </td>
+          <td style="font-weight:600;color:var(--neon-purple);">${parseFloat(p.amount).toLocaleString('fr-FR')} \u20ac</td>
+          <td style="font-size:0.85rem;">${formatDate(p.created_at)}</td>
+          <td><span class="admin-badge admin-badge-${statusBadge}">${statusLabel}</span></td>
+          <td>
+            ${p.status === 'PENDING' ? `
+              <div style="display:flex;gap:var(--space-sm);">
+                <button class="admin-btn admin-btn-success admin-btn-sm" onclick="approvePayoutGlobal('${pid}')" data-testid="approve-payout-${pid}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Approuver
+                </button>
+                <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="rejectPayoutGlobal('${pid}')" data-testid="reject-payout-${pid}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  Refuser
+                </button>
+              </div>` : '<span style="color:var(--text-muted);font-size:0.8rem;">&mdash;</span>'}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function updatePayoutStats() {
+      const pending = allPayouts.filter(p => p.status === 'PENDING');
+      const paid = allPayouts.filter(p => p.status === 'APPROVED');
+      const totalAmount = allPayouts.reduce((sum, p) => sum + parseFloat(p.amount || 0), 0);
+      document.getElementById('payoutsStatPending').textContent = pending.length;
+      document.getElementById('payoutsStatPaid').textContent = paid.length;
+      document.getElementById('payoutsStatTotal').textContent = `${totalAmount.toLocaleString('fr-FR')} \u20ac`;
+      const badge = document.getElementById('payoutsPendingBadge');
+      if (badge) { badge.textContent = pending.length; badge.classList.toggle('visible', pending.length > 0); }
+    }
+
+    async function approvePayoutGlobal(payoutId) {
+      if (!confirm('Approuver ce virement ?')) return;
+      try {
+        await fetchAPI(`/payouts.php?action=approve&id=${payoutId}`, { method: 'POST' });
+        showToast('Virement approuv\u00e9', 'success');
+        loadPayoutsQueue();
+      } catch (err) { showToast(err.message || 'Erreur', 'error'); }
+    }
+
+    async function rejectPayoutGlobal(payoutId) {
+      if (!confirm('Refuser ce virement ?')) return;
+      try {
+        await fetchAPI(`/payouts.php?action=reject&id=${payoutId}`, { method: 'POST' });
+        showToast('Virement refus\u00e9', 'info');
+        loadPayoutsQueue();
+      } catch (err) { showToast(err.message || 'Erreur', 'error'); }
+    }
+
+    async function refreshPayoutsBadge() {
+      try {
+        const data = await fetchAPI('/payouts.php?action=list');
+        const payouts = Array.isArray(data) ? data : [];
+        const pending = payouts.filter(p => p.status === 'PENDING').length;
+        const badge = document.getElementById('payoutsPendingBadge');
+        if (badge) { badge.textContent = pending; badge.classList.toggle('visible', pending > 0); }
+      } catch (e) {}
+    }
+    setInterval(refreshPayoutsBadge, 60000);
+  </script>
+</body>
+</html>

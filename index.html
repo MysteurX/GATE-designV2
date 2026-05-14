@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#030303">
+  <title>GATE - Créer un événement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/admin-panel.css">
+  <link rel="stylesheet" href="/assets/css/animate.min.css">
+  <link rel="stylesheet" href="/assets/css/gate-animations.css">
+  <style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    body { background: var(--bg-primary); }
+    .create-main { max-width: 1400px; margin: 0 auto; padding: var(--space-xl); }
+    .create-layout { display: grid; grid-template-columns: 1fr; gap: var(--space-xl); }
+    @media (min-width: 1024px) { .create-layout { grid-template-columns: 1fr 400px; } }
+    .preview-phone { background: var(--bg-secondary); border-radius: var(--radius-xl); padding: var(--space-lg); border: 1px solid var(--border-subtle); max-height: 700px; overflow-y: auto; position: sticky; top: var(--space-lg); }
+    .preview-phone::-webkit-scrollbar { width: 4px; }
+    .preview-phone::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 4px; }
+    .tier-row { display: flex; gap: var(--space-sm); align-items: end; margin-bottom: var(--space-sm); flex-wrap: wrap; }
+    .tier-row .form-group { flex: 1; min-width: 80px; margin-bottom: 0; }
+    .upload-zone { border: 2px dashed var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2xl); text-align: center; cursor: pointer; transition: var(--transition-base); }
+    .upload-zone:hover { border-color: var(--neon-purple); background: rgba(168,85,247,0.05); }
+    .upload-zone.has-image { border-style: solid; border-color: var(--neon-green); }
+    .drink-item-row { display: flex; gap: var(--space-sm); align-items: center; }
+    .drink-item-row .form-group { flex: 1; margin-bottom: 0; }
+    .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--bg-card); transition: .4s; border-radius: 24px; border: 1px solid var(--border-subtle); }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 2px; background-color: var(--text-muted); transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: var(--neon-purple); border-color: var(--neon-purple); }
+    input:checked + .slider:before { transform: translateX(24px); background: white; }
+    @media (max-width: 768px) {
+      .tier-row { flex-direction: column; }
+      .tier-row .form-group { width: 100%; }
+      .create-main { padding: var(--space-md); }
+      .preview-phone { position: relative; top: 0; }
+      .sticky { display: none; }
+    }
+  </style>
+</head>
+<body class="admin-panel">
+  <div class="create-main">
+    <div style="display:flex;align-items:center;gap:var(--space-md);margin-bottom:var(--space-xl);flex-wrap:wrap;">
+      <a href="/admin/index.html" class="admin-btn admin-btn-ghost">← Retour</a>
+      <h1 style="font-size:1.75rem;font-weight:700;">Nouvel événement</h1>
+    </div>
+
+    <div class="create-layout">
+      <form id="createForm" class="flex flex-col gap-4">
+        <div class="admin-card" style="background:var(--admin-bg-card);">
+          <div class="admin-card-body flex flex-col gap-4">
+            <h3 class="font-medium font-outfit">Informations generales</h3>
+            <div class="form-group"><label>Titre *</label><input type="text" class="form-input" name="title" required oninput="updatePreview()"></div>
+            <div class="form-group"><label>Description</label><textarea class="form-input" name="description" rows="3" style="resize:vertical;border-radius:var(--radius-lg);" oninput="updatePreview()"></textarea></div>
+            <div class="grid grid-cols-2 gap-3" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
+              <div class="form-group"><label>Ville</label><select class="form-input" name="city" onchange="updatePreview()"><option value="Paris">Paris</option><option value="Lyon">Lyon</option><option value="Lille">Lille</option><option value="Marseille">Marseille</option><option value="Bordeaux">Bordeaux</option><option value="Toulouse">Toulouse</option><option value="Nantes">Nantes</option><option value="Strasbourg">Strasbourg</option></select></div>
+              <div class="form-group"><label>Categorie</label><select class="form-input" name="category" onchange="updatePreview()"><option value="soiree_etudiante">Soiree etudiante</option><option value="club">Club</option><option value="festival">Festival</option><option value="afterwork">Afterwork</option></select></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="background:var(--admin-bg-card);">
+          <div class="admin-card-body flex flex-col gap-4">
+            <h3 class="font-medium font-outfit">Dates et lieu</h3>
+            <div class="grid grid-cols-2 gap-3" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+              <div class="form-group"><label>Date et heure de debut *</label><input type="datetime-local" class="form-input" name="date_start" required oninput="updatePreview()"></div>
+              <div class="form-group"><label>Date et heure de fin</label><input type="datetime-local" class="form-input" name="date_end"></div>
+            </div>
+            <div class="form-group"><label>Lieu</label><input type="text" class="form-input" name="location" placeholder="Nom et adresse du lieu" oninput="updatePreview()"></div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="background:var(--admin-bg-card);">
+          <div class="admin-card-body flex flex-col gap-4">
+            <h3 class="font-medium font-outfit">Visuel</h3>
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('imageFile').click()">
+              <input type="file" id="imageFile" accept="image/*" style="display:none" onchange="uploadImage(this)">
+              <div id="uploadPlaceholder">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 8px;color:var(--text-muted);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <div style="font-size:0.875rem;color:var(--text-muted)">Cliquez pour telecharger une image</div>
+                <div class="text-xs text-muted mt-1">JPG, PNG, WEBP, GIF, HEIC (max 10Mo)</div>
+              </div>
+              <img id="uploadPreview" style="display:none;max-height:200px;border-radius:var(--radius-lg);margin:0 auto;">
+            </div>
+            <input type="hidden" name="image" id="imageUrl">
+            <div id="uploadProgress" class="hidden">
+              <div class="flex items-center gap-2">
+                <div class="spinner" style="width:16px;height:16px;"></div>
+                <span style="font-size:0.75rem;color:var(--text-muted)">Envoi en cours...</span>
+              </div>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-muted)">Ou collez une URL d'image :</p>
+            <input type="text" class="form-input" id="imageUrlManual" placeholder="https://..." oninput="setImageUrl(this.value)">
+
+            <div class="form-group" style="margin-top:var(--space-md);">
+              <label>Vidéo de présentation (optionnel)</label>
+              <input type="url" class="form-input" name="video_url" id="videoUrlInput" placeholder="URL YouTube, TikTok, Instagram Reels ou Vimeo" oninput="previewVideo()">
+              <p class="text-xs text-muted mt-1">Ex: https://www.youtube.com/watch?v=... ou https://vimeo.com/...</p>
+              <div id="videoPreview" class="hidden mt-3" style="border-radius:var(--radius-md);overflow:hidden;display:none;">
+                <img id="videoPreviewThumb" alt="Video preview" style="width:100%;height:auto;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Carte des Consommations -->
+        <div class="admin-card" style="background:var(--admin-bg-card);">
+          <div class="admin-card-body flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-medium font-outfit">Carte des Consommations (optionnel)</h3>
+              <label class="switch" style="display:inline-flex;">
+                <input type="checkbox" name="show_drink_menu" id="showDrinkMenu" onchange="toggleDrinkMenu()">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-muted)">Affichez les tarifs moyens des boissons/nourriture sur place pour rassurer les participants.</p>
+            
+            <div id="drinkMenuSection" class="hidden">
+              <!-- 1) Upload de menu en fichier (Phase 6) -->
+              <div style="margin-bottom:var(--space-md);padding:12px;border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:rgba(168,85,247,0.04);">
+                <label class="text-sm font-medium" style="display:block;margin-bottom:6px;"><i data-lucide="paperclip" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;"></i> Joindre un fichier menu (PDF, JPG, PNG)</label>
+                <input type="file" id="drinkMenuFile" accept="application/pdf,image/*" style="display:none;" onchange="uploadDrinkMenuFile(this)">
+                <div id="drinkMenuFilePreview" class="hidden" style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--admin-bg-card);border-radius:var(--radius-md);margin-bottom:8px;">
+                  <span style="font-size:1.5rem;display:flex;align-items:center;"><i data-lucide="file-text" style="width:24px;height:24px;"></i></span>
+                  <span id="drinkMenuFileName" style="flex:1;font-size:0.85rem;"></span>
+                  <button type="button" class="admin-btn admin-btn-ghost btn-sm" onclick="removeDrinkMenuFile()" style="color:var(--error);padding:4px 8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+                </div>
+                <button type="button" class="admin-btn admin-btn-secondary btn-sm" onclick="document.getElementById('drinkMenuFile').click()" id="drinkMenuFileBtn">
+                  <i data-lucide="folder-open" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;"></i> Choisir un fichier
+                </button>
+                <input type="hidden" id="drinkMenuFileUrl" name="drink_menu_file_url">
+                <input type="hidden" id="drinkMenuFileType" name="drink_menu_file_type">
+                <input type="hidden" id="drinkMenuFileNameHidden" name="drink_menu_file_name">
+                <p class="text-xs text-muted mt-2" style="font-size:0.7rem;">Le fichier sera téléchargeable depuis la page de l'événement (max 15 Mo).</p>
+              </div>
+
+              <!-- 2) OU saisie manuelle de produits -->
+              <div class="flex items-center justify-between mb-3">
+                <label class="text-sm font-medium">Produits & Prix (saisie manuelle)</label>
+                <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" onclick="addDrinkItem()">+ Ajouter un produit</button>
+              </div>
+              
+              <div id="drinkItemsContainer" style="display:flex;flex-direction:column;gap:8px;">
+                <!-- Les items seront ajoutés ici dynamiquement -->
+              </div>
+              
+              <div class="text-xs text-muted mt-3" style="background:rgba(245,158,11,0.1);padding:12px;border-radius:8px;color:#f59e0b;">
+                <strong><i data-lucide="info" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;"></i> Info :</strong> Ces tarifs sont indicatifs et affichés pour informer les participants. Ils n'impactent pas la billetterie.
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="admin-card" style="background:var(--admin-bg-card);">
+          <div class="admin-card-body flex flex-col gap-4">
+            <h3 class="font-medium font-outfit">Billetterie</h3>
+            <div id="tiersContainer">
+              <div class="tier-row-container" data-tier="0">
+                <div class="tier-row">
+                  <div class="form-group"><label>Tarif</label><input type="text" class="form-input" name="tier_name_0" value="Standard" oninput="updatePreview()"></div>
+                  <div class="form-group"><label>Prix (EUR)</label><input type="number" class="form-input" name="tier_price_0" value="10" min="0" step="0.5" oninput="updatePreview()"></div>
+                  <div class="form-group"><label>Places</label><input type="number" class="form-input" name="tier_cap_0" value="100" min="1"></div>
+                </div>
+                <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;padding-left:8px;">
+                  <div class="form-group" style="flex:1;min-width:140px;"><label style="font-size:0.75rem;color:var(--text-muted)">Entrée jusqu'à (optionnel)</label><input type="time" class="form-input" name="tier_deadline_0" placeholder="00:00"></div>
+                  <div class="form-group" style="flex:1;min-width:140px;"><label style="font-size:0.75rem;color:var(--text-muted)">Supplément après (€)</label><input type="number" class="form-input" name="tier_surcharge_0" value="0" min="0" step="0.5"></div>
+                </div>
+                <div class="flex items-center gap-4 mt-2 pl-2" style="flex-wrap:wrap;">
+                  <label class="flex items-center gap-2 text-sm" style="cursor:pointer;">
+                    <input type="checkbox" name="tier_hidden_0" style="width:16px;height:16px;accent-color:var(--accent);">
+                    <span style="color:var(--text-muted)">Billet cache (accessible uniquement via lien)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" onclick="addTier()">+ Ajouter un tarif</button>
+            <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:8px;">
+              <span class="text-sm">Commission payee par</span>
+              <select class="form-input" name="commission_payer" style="width:auto;padding:6px 30px 6px 12px;"><option value="CLIENT">Le client</option><option value="ORGANIZER">L'organisateur</option></select>
+            </div>
+            <p style="font-size:0.75rem;color:var(--text-muted)">Frais : 1.8% + 0.30EUR par billet</p>
+          </div>
+        </div>
+
+        <div class="admin-card" style="background:var(--admin-bg-card);">
+          <div class="admin-card-body flex flex-col gap-3">
+            <h3 class="font-medium font-outfit">Parametres</h3>
+            <div class="flex items-center justify-between"><div><div class="text-sm font-medium">Evenement public</div><div style="font-size:0.75rem;color:var(--text-muted)">Visible sur la page d'accueil</div></div><label class="switch"><input type="checkbox" name="is_public" checked><span class="slider"></span></label></div>
+            <div class="flex items-center justify-between"><div><div class="text-sm font-medium">Ventes ouvertes</div><div style="font-size:0.75rem;color:var(--text-muted)">Les achats sont possibles</div></div><label class="switch"><input type="checkbox" name="sales_open" checked><span class="slider"></span></label></div>
+          </div>
+        </div>
+
+        <div class="flex gap-3" style="flex-wrap:wrap;">
+          <button type="submit" name="publish" value="1" class="admin-btn admin-btn-primary btn-lg" style="flex:1;min-width:200px;">Publier l'evenement</button>
+          <button type="submit" name="draft" value="1" class="admin-btn admin-btn-secondary btn-lg">Brouillon</button>
+        </div>
+      </form>
+
+      <div class="sticky" style="top:32px;align-self:start;">
+        <h3 class="text-sm text-muted mb-3 font-medium uppercase tracking-wide">Previsualisation</h3>
+        <div class="preview-phone" id="previewPhone">
+          <div style="aspect-ratio:16/10;background:var(--bg-glass);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:12px;">
+            <img id="prevImage" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=400" style="width:100%;height:100%;object-fit:cover;">
+          </div>
+          <div class="flex gap-2 mb-2">
+            <span class="badge badge-accent" id="prevCity">PARIS</span>
+            <span class="badge badge-neutral" id="prevCategory">club</span>
+          </div>
+          <div class="font-outfit font-bold text-lg mb-1" id="prevTitle">Titre de l'evenement</div>
+          <div class="text-xs text-muted mb-3" id="prevDate">Date et lieu</div>
+          <div class="text-sm text-secondary mb-4" id="prevDesc" style="line-height:1.6;">Description...</div>
+          <div id="prevTiers" class="flex flex-col gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/js/app.js"></script>
+  <script src="/assets/js/gate-animations.js"></script>
+  <script src="/assets/js/gate-notifications.js"></script>
+  <script>
+    let tierCount = 1;
+
+    function setImageUrl(url) {
+      if (url) {
+        document.getElementById('imageUrl').value = url;
+        document.getElementById('uploadPreview').src = url;
+        document.getElementById('uploadPreview').style.display = 'block';
+        document.getElementById('uploadPlaceholder').style.display = 'none';
+        document.getElementById('uploadZone').classList.add('has-image');
+        updatePreview();
+      }
+    }
+
+    async function uploadImage(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { Toast.error('Image trop lourde (max 10Mo)'); return; }
+      
+      document.getElementById('uploadProgress').classList.remove('hidden');
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('context', 'banner');
+      
+      try {
+        const res = await fetch('/api/upload.php', { method: 'POST', credentials: 'include', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Erreur upload');
+        
+        document.getElementById('imageUrl').value = data.url;
+        document.getElementById('imageUrlManual').value = data.url;
+        document.getElementById('uploadPreview').src = data.url;
+        document.getElementById('uploadPreview').style.display = 'block';
+        document.getElementById('uploadPlaceholder').style.display = 'none';
+        document.getElementById('uploadZone').classList.add('has-image');
+        // Phase 6 : conserver les déclinaisons
+        if (data.urls) {
+          window._bannerVariants = {
+            lg: data.urls.lg || data.url,
+            md: data.urls.md || data.url,
+            sm: data.urls.sm || data.url,
+          };
+        }
+        updatePreview();
+        Toast.success('Image uploadee !');
+      } catch (err) { 
+        Toast.error(err.message || 'Erreur lors de l\'envoi'); 
+      }
+      document.getElementById('uploadProgress').classList.add('hidden');
+    }
+
+    // Phase 6 — Upload menu boissons (fichier PDF/image)
+    async function uploadDrinkMenuFile(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) { Toast.error('Fichier trop lourd (max 15Mo)'); return; }
+      const btn = document.getElementById('drinkMenuFileBtn');
+      const originalText = btn.textContent;
+      btn.disabled = true; btn.innerHTML = '<i data-lucide="loader" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;animation:spin 1s linear infinite;"></i> Envoi...';
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch('/api/upload.php?action=upload_menu', { method: 'POST', credentials: 'include', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Erreur upload');
+
+        document.getElementById('drinkMenuFileUrl').value = data.url;
+        document.getElementById('drinkMenuFileType').value = data.type;
+        document.getElementById('drinkMenuFileNameHidden').value = data.filename || file.name;
+        document.getElementById('drinkMenuFileName').textContent = data.filename || file.name;
+        document.getElementById('drinkMenuFilePreview').classList.remove('hidden');
+        document.getElementById('drinkMenuFilePreview').style.display = 'flex';
+        Toast.success('Menu uploadé !');
+      } catch (err) {
+        Toast.error(err.message || 'Erreur upload menu');
+      }
+      btn.disabled = false; btn.textContent = originalText;
+    }
+    function removeDrinkMenuFile() {
+      document.getElementById('drinkMenuFileUrl').value = '';
+      document.getElementById('drinkMenuFileType').value = '';
+      document.getElementById('drinkMenuFileNameHidden').value = '';
+      document.getElementById('drinkMenuFile').value = '';
+      document.getElementById('drinkMenuFilePreview').classList.add('hidden');
+      document.getElementById('drinkMenuFilePreview').style.display = 'none';
+    }
+
+    function addTier() {
+      const container = document.getElementById('tiersContainer');
+      const i = tierCount++;
+      container.insertAdjacentHTML('beforeend', `
+        <div class="tier-row-container" data-tier="${i}">
+          <div class="tier-row">
+            <div class="form-group"><input type="text" class="form-input" name="tier_name_${i}" placeholder="Nom du tarif" oninput="updatePreview()"></div>
+            <div class="form-group"><input type="number" class="form-input" name="tier_price_${i}" value="15" min="0" step="0.5" oninput="updatePreview()"></div>
+            <div class="form-group"><input type="number" class="form-input" name="tier_cap_${i}" value="100" min="1"></div>
+            <button type="button" class="admin-btn admin-btn-ghost admin-btn-sm" onclick="this.closest('.tier-row-container').remove();updatePreview()" style="color:var(--error);">&times;</button>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;padding-left:8px;">
+            <div class="form-group" style="flex:1;min-width:140px;"><label style="font-size:0.75rem;color:var(--text-muted)">Entrée jusqu'à (optionnel)</label><input type="time" class="form-input" name="tier_deadline_${i}" placeholder="00:00"></div>
+            <div class="form-group" style="flex:1;min-width:140px;"><label style="font-size:0.75rem;color:var(--text-muted)">Supplément après (€)</label><input type="number" class="form-input" name="tier_surcharge_${i}" value="0" min="0" step="0.5"></div>
+          </div>
+          <div class="flex items-center gap-4 mt-2 pl-2" style="flex-wrap:wrap;">
+            <label class="flex items-center gap-2 text-sm" style="cursor:pointer;">
+              <input type="checkbox" name="tier_hidden_${i}" style="width:16px;height:16px;accent-color:var(--accent);">
+              <span style="color:var(--text-muted)">Billet cache (accessible uniquement via lien)</span>
+            </label>
+          </div>
+        </div>
+      `);
+      updatePreview();
+    }
+
+    function updatePreview() {
+      const form = document.getElementById('createForm');
+      document.getElementById('prevTitle').textContent = form.title.value || 'Titre de l\'evenement';
+      document.getElementById('prevCity').textContent = (form.city.value || 'Paris').toUpperCase();
+      document.getElementById('prevCategory').textContent = form.category.value || 'club';
+      document.getElementById('prevDesc').textContent = form.description.value || 'Description...';
+      const dateStr = form.date_start.value ? formatDateLong(form.date_start.value) : 'Date';
+      document.getElementById('prevDate').textContent = `${dateStr} · ${form.location.value || 'Lieu'}`;
+      const imgUrl = document.getElementById('imageUrl').value;
+      if (imgUrl) document.getElementById('prevImage').src = imgUrl;
+      
+      const tiers = [];
+      document.querySelectorAll('.tier-row').forEach((row) => {
+        const name = row.querySelector('[name^="tier_name"]')?.value || 'Standard';
+        const price = row.querySelector('[name^="tier_price"]')?.value || 0;
+        tiers.push({ name, price });
+      });
+      document.getElementById('prevTiers').innerHTML = tiers.map(t => `
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;">
+          <span class="text-sm">${t.name}</span>
+          <span class="text-sm font-bold" style="color:var(--accent-text);">${formatPrice(t.price)}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      const isDraft = formData.get('draft') === '1';
+      
+      const tiers = [];
+      document.querySelectorAll('.tier-row-container').forEach(container => {
+        const row = container.querySelector('.tier-row');
+        const hidden = container.querySelector('[name^="tier_hidden"]')?.checked || false;
+        tiers.push({
+          name: row.querySelector('[name^="tier_name"]')?.value || 'Standard',
+          price: parseFloat(row.querySelector('[name^="tier_price"]')?.value || 10),
+          capacity_max: parseInt(row.querySelector('[name^="tier_cap"]')?.value || 100),
+          hidden: hidden,
+          entry_deadline: container.querySelector('[name^="tier_deadline"]')?.value || null,
+          late_surcharge: parseFloat(container.querySelector('[name^="tier_surcharge"]')?.value || 0),
+        });
+      });
+      
+      try {
+        const drinkItems = document.getElementById('showDrinkMenu').checked ? collectDrinkItems() : [];
+        const bv = window._bannerVariants || {};
+        
+        const result = await fetchAPI('/events.php?action=create', {
+          method: 'POST',
+          body: {
+            title: form.title.value,
+            description: form.description.value,
+            city: form.city.value,
+            category: form.category.value,
+            date_start: form.date_start.value,
+            date_end: form.date_end.value || form.date_start.value,
+            location: form.location.value,
+            image: document.getElementById('imageUrl').value || '',
+            banner_lg_url: bv.lg || null,
+            banner_md_url: bv.md || null,
+            banner_sm_url: bv.sm || null,
+            video_url: form.video_url.value || null,
+            show_drink_menu: form.show_drink_menu.checked,
+            drink_items: drinkItems,
+            drink_menu_file_url:  document.getElementById('drinkMenuFileUrl').value || null,
+            drink_menu_file_type: document.getElementById('drinkMenuFileType').value || null,
+            drink_menu_file_name: document.getElementById('drinkMenuFileNameHidden').value || null,
+            is_public: form.is_public.checked,
+            sales_open: form.sales_open.checked,
+            status: isDraft ? 'DRAFT' : 'LIVE',
+            commission_payer: form.commission_payer.value,
+            tiers,
+          },
+        });
+        Toast.success(isDraft ? 'Brouillon sauvegarde !' : 'Evenement publie !');
+        setTimeout(() => navigateTo('/admin/events.html'), 1000);
+      } catch (err) { 
+        Toast.error(err.message || 'Erreur lors de la creation'); 
+      }
+    });
+
+
+
+    // Video Preview
+    function previewVideo() {
+      const url = document.getElementById('videoUrlInput').value;
+      const previewDiv = document.getElementById('videoPreview');
+      if (!url) {
+        previewDiv.classList.add('hidden');
+        previewDiv.style.display = 'none';
+        return;
+      }
+      
+      const videoData = VideoParser.parse(url);
+      if (videoData) {
+        previewDiv.classList.remove('hidden');
+        previewDiv.style.display = 'block';
+        document.getElementById('videoPreviewThumb').src = videoData.thumbnailUrl;
+      } else {
+        previewDiv.classList.add('hidden');
+        previewDiv.style.display = 'none';
+      }
+    }
+
+
+    // ============ CARTE DES CONSOMMATIONS ============
+    let drinkItemCounter = 0;
+    
+    function toggleDrinkMenu() {
+      const isChecked = document.getElementById('showDrinkMenu').checked;
+      const section = document.getElementById('drinkMenuSection');
+      
+      if (isChecked) {
+        section.classList.remove('hidden');
+        if (drinkItemCounter === 0) {
+          addDrinkItem(); // Ajouter automatiquement la première ligne
+        }
+      } else {
+        section.classList.add('hidden');
+      }
+    }
+    
+    function addDrinkItem() {
+      const container = document.getElementById('drinkItemsContainer');
+      const itemId = drinkItemCounter++;
+      
+      const row = document.createElement('div');
+      row.className = 'drink-item-row';
+      row.setAttribute('data-drink-item', itemId);
+      row.innerHTML = `
+        <div class="form-group">
+          <input type="text" class="form-input" name="drink_name_${itemId}" placeholder="Ex: Bière pression 50cl" required>
+        </div>
+        <div class="form-group" style="max-width:120px;">
+          <input type="number" class="form-input" name="drink_price_${itemId}" placeholder="Prix €" min="0" step="0.5" required>
+        </div>
+        <button type="button" class="admin-btn admin-btn-ghost btn-sm" onclick="removeDrinkItem(${itemId})" style="padding:8px;color:var(--error);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+      `;
+      
+      container.appendChild(row);
+    }
+    
+    function removeDrinkItem(itemId) {
+      const row = document.querySelector(`[data-drink-item="${itemId}"]`);
+      if (row) row.remove();
+    }
+    
+    function collectDrinkItems() {
+      const items = [];
+      const container = document.getElementById('drinkItemsContainer');
+      const rows = container.querySelectorAll('.drink-item-row');
+      
+      rows.forEach((row, index) => {
+        const itemId = row.getAttribute('data-drink-item');
+        const name = row.querySelector(`[name="drink_name_${itemId}"]`)?.value.trim();
+        const price = parseFloat(row.querySelector(`[name="drink_price_${itemId}"]`)?.value || 0);
+        
+        if (name && price >= 0) {
+          items.push({ product_name: name, price, display_order: index });
+        }
+      });
+      
+      return items;
+    }
+
+    updatePreview();
+  </script>
+</body>
+</html>

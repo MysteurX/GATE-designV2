@@ -1,0 +1,78 @@
+function EventDetail({ ev, onCheckout, onBack }) {
+  const [tier, setTier] = React.useState(0);
+  const [qty, setQty] = React.useState(1);
+  const tiers = [
+    { name:'Early Bird', price:12, sub:'Disponible', remaining:42 },
+    { name:'Standard',   price:18, sub:'Plus que 3 places !', fomo:true, remaining:3 },
+    { name:'VIP — Carré privé', price:35, sub:'Épuisé', soldOut:true, remaining:0 },
+  ];
+  const t = tiers[tier];
+  const total = (t.price * qty).toFixed(2).replace('.',',');
+  return (
+    <main className="g-detail">
+      <div className="g-hero">
+        <div className="g-hero-bg" style={{background:`linear-gradient(135deg,${ev.c1},${ev.c2})`}} />
+        <div className="g-hero-img" style={{background:`linear-gradient(135deg,${ev.c1},${ev.c2})`}}>
+          <span style={{fontSize:120,fontWeight:800,color:'rgba(255,255,255,.08)'}}>{(ev.title||'?')[0]}</span>
+        </div>
+        <div className="g-hero-overlay" />
+      </div>
+      <div className="g-container g-detail-content">
+        <button className="g-btn g-btn-ghost g-btn-sm" onClick={onBack}>← Retour</button>
+        <div className="g-row" style={{gap:8,marginTop:14,marginBottom:10}}>
+          <span className="g-badge g-badge-purple">Soirée</span>
+          <span className="g-badge g-badge-success">En vente</span>
+        </div>
+        <h1 className="g-h1">{ev.title}</h1>
+        <div className="g-meta-row">
+          <span><i data-lucide="calendar"/> Sam. 31 oct 2026</span>
+          <span><i data-lucide="clock"/> 22:00 → 06:00</span>
+          <span><i data-lucide="map-pin"/> {ev.city}</span>
+        </div>
+        <div className="g-detail-grid">
+          <div>
+            <section className="g-section">
+              <h3 className="g-section-title"><i data-lucide="file-text"/> À propos</h3>
+              <p className="g-body">Une nuit immersive autour des labels indé. Trois salles, six DJs, dress-code soigné. Ouverture 22h, dernière entrée 02h. Vestiaire gratuit, bar à cocktails et carré VIP sur réservation.</p>
+            </section>
+            <section className="g-section">
+              <h3 className="g-section-title"><i data-lucide="map-pin"/> Lieu</h3>
+              <p className="g-body" style={{marginBottom:12}}>12 rue de la République, {ev.city}</p>
+              <div className="g-map">Carte Google Maps</div>
+            </section>
+            <section className="g-section">
+              <h3 className="g-section-title"><i data-lucide="users"/> Organisateur</h3>
+              <div className="g-org">
+                <div className="g-org-avatar">M</div>
+                <div><h4 style={{margin:0,fontSize:15}}>Mystère X</h4><p style={{margin:'2px 0 0',color:'#52525b',fontSize:12}}>2 348 abonnés</p></div>
+              </div>
+            </section>
+          </div>
+          <aside className="g-buybox">
+            <h3 className="g-section-title"><i data-lucide="ticket"/> Billets</h3>
+            {tiers.map((tt,i)=>(
+              <div key={i} className={'g-tier '+(i===tier?'selected':'')+(tt.soldOut?' soldout':'')} onClick={()=>!tt.soldOut&&setTier(i)}>
+                <div><h4>{tt.name}</h4><p style={{color:tt.fomo?'#f59e0b':(tt.soldOut?'#52525b':'#a1a1aa'),fontWeight:tt.fomo?600:400}}>{tt.fomo&&<i data-lucide="flame" style={{width:12,height:12,verticalAlign:-2,marginRight:2}}/>}{tt.sub}</p></div>
+                <div className="g-tier-price">{tt.price} €</div>
+              </div>
+            ))}
+            <div style={{marginTop:14}}>
+              <div className="g-label">Quantité <span style={{color:'#52525b'}}>(5 max)</span></div>
+              <div className="g-qty">
+                <button onClick={()=>setQty(Math.max(1,qty-1))}>−</button>
+                <span>{qty}</span>
+                <button onClick={()=>setQty(Math.min(5,qty+1))}>+</button>
+              </div>
+            </div>
+            <div className="g-total"><span>Total</span><span className="g-total-val">{total} €</span></div>
+            <button className="g-btn g-btn-primary g-btn-lg" style={{width:'100%',marginTop:12}} onClick={()=>onCheckout({tier:t,qty,total})}>
+              <i data-lucide="ticket"/> Réserver maintenant
+            </button>
+            <p className="g-trust"><i data-lucide="shield-check"/> Paiement sécurisé par Stripe</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}
+window.EventDetail = EventDetail;

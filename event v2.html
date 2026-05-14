@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATE — Webhook Stripe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#000;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(ellipse 60% 40% at 0% 0%, rgba(168,85,247,.06), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(236,72,153,.05), transparent);}
+  .app{display:flex;min-height:100vh;position:relative;z-index:1;}
+  /* Side rail */
+  .rail{width:72px;background:rgba(0,0,0,.6);backdrop-filter:blur(20px);border-right:.5px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;padding:20px 0;position:fixed;left:0;top:0;bottom:0;z-index:50;gap:8px;}
+  .rail-logo{font-size:22px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:18px;}
+  .rail-btn{width:48px;height:48px;border-radius:14px;background:transparent;border:none;color:#a1a1aa;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;}
+  .rail-btn i{width:22px;height:22px;}
+  .rail-btn:hover{color:#fff;background:rgba(255,255,255,.06);}
+  .rail-btn.active{color:#a855f7;background:rgba(168,85,247,.14);}
+  .rail-btn.active::before{content:'';position:absolute;left:-12px;top:8px;bottom:8px;width:3px;background:#a855f7;border-radius:0 3px 3px 0;}
+  .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;}
+  .rail-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  /* Main */
+  .main{margin-left:72px;flex:1;padding-bottom:60px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 40px 0;}
+  .crumb{font-size:12px;color:#a1a1aa;letter-spacing:.05em;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:8px;}
+  .crumb a{color:#a1a1aa;text-decoration:none;}
+  .crumb svg{width:12px;height:12px;opacity:.5;}
+  .topbtns{display:flex;gap:10px;align-items:center;}
+  .iconbtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.08);color:#a1a1aa;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;font-size:14px;font-weight:600;border-radius:12px;border:none;cursor:pointer;font-family:inherit;}
+  .btn i{width:14px;height:14px;}
+  .btn-primary{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 0 32px rgba(168,85,247,.30);}
+  .btn-secondary{background:rgba(255,255,255,.05);color:#fff;border:.5px solid rgba(255,255,255,.10);}
+  .btn-ghost{background:transparent;color:#a1a1aa;border:.5px solid rgba(255,255,255,.10);}
+  .btn-danger{background:rgba(239,68,68,.12);color:#f87171;border:.5px solid rgba(239,68,68,.25);}
+
+  .pgheader{padding:18px 40px 6px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;}
+  .pgttl{font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1;display:flex;align-items:center;gap:14px;}
+  .pgttl .stripe-mark{width:44px;height:44px;border-radius:12px;background:#635bff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;letter-spacing:-.04em;color:#fff;}
+  .pgsub{padding:6px 40px 28px;color:#a1a1aa;font-size:15px;max-width:680px;}
+  .modetag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:9999px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;background:rgba(245,158,11,.15);color:#f59e0b;border:.5px solid rgba(245,158,11,.25);}
+  .modetag.live{background:rgba(34,197,94,.15);color:#22c55e;border-color:rgba(34,197,94,.25);}
+  .modetag .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+  .content{padding:0 40px;display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:24px;}
+
+  /* Card */
+  .card{background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;}
+  .card-h{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:.5px solid rgba(255,255,255,.06);}
+  .card-h h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;}
+  .card-h .sub{font-size:12px;color:#a1a1aa;margin-top:2px;}
+  .card-b{padding:18px 22px;}
+
+  /* Endpoint */
+  .endpoint{display:flex;align-items:center;gap:14px;padding:16px 22px;background:rgba(99,91,255,.06);border-bottom:.5px solid rgba(99,91,255,.18);}
+  .endpoint .url{flex:1;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:13px;color:#fff;background:rgba(0,0,0,.45);padding:10px 14px;border-radius:10px;border:.5px solid rgba(255,255,255,.08);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .endpoint .copy{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.10);color:#a1a1aa;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .endpoint .copy:hover{color:#fff;}
+
+  /* Field */
+  .field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{font-size:12px;font-weight:600;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;}
+  .field label .hint{text-transform:none;letter-spacing:0;font-weight:500;color:#52525b;}
+  .input,.textarea{background:rgba(0,0,0,.40);border:.5px solid rgba(255,255,255,.10);border-radius:10px;padding:11px 14px;font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:13px;color:#fff;outline:none;}
+  .input:focus,.textarea:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.18);}
+  .textarea{min-height:88px;resize:vertical;font-family:Inter,sans-serif;}
+  .secret-row{display:flex;gap:8px;align-items:stretch;}
+  .secret-row .input{flex:1;}
+  .reveal{padding:0 14px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.10);border-radius:10px;color:#a1a1aa;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;}
+
+  /* Toggle */
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:.5px solid rgba(255,255,255,.06);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row .lbl{font-size:14px;font-weight:600;}
+  .toggle-row .desc{font-size:12px;color:#a1a1aa;margin-top:2px;}
+  .switch{position:relative;width:42px;height:24px;background:rgba(255,255,255,.10);border-radius:9999px;cursor:pointer;flex-shrink:0;transition:background .15s;}
+  .switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s;}
+  .switch.on{background:#a855f7;}
+  .switch.on::after{transform:translateX(18px);}
+
+  /* Events list */
+  .filters{display:flex;gap:8px;padding:14px 22px;border-bottom:.5px solid rgba(255,255,255,.06);overflow-x:auto;}
+  .filters::-webkit-scrollbar{display:none;}
+  .pill{flex-shrink:0;padding:6px 12px;font-size:12px;font-weight:600;border-radius:9999px;background:rgba(255,255,255,.06);color:#a1a1aa;border:none;font-family:inherit;cursor:pointer;}
+  .pill.active{background:#a855f7;color:#fff;}
+  .ev{display:grid;grid-template-columns:18px 220px 1fr 90px 80px 32px;gap:14px;align-items:center;padding:14px 22px;border-bottom:.5px solid rgba(255,255,255,.04);font-size:13px;cursor:pointer;}
+  .ev:hover{background:rgba(255,255,255,.02);}
+  .ev:last-child{border-bottom:none;}
+  .ev .st{width:8px;height:8px;border-radius:50%;}
+  .st.ok{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.5);}
+  .st.fail{background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,.5);}
+  .st.pend{background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.5);}
+  .ev .ty{font-family:'JetBrains Mono',monospace;font-size:12px;color:#fff;font-weight:500;}
+  .ev .id{font-family:'JetBrains Mono',monospace;font-size:11px;color:#52525b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ev .code{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;}
+  .code.ok{color:#22c55e;}
+  .code.fail{color:#ef4444;}
+  .code.pend{color:#f59e0b;}
+  .ev .ago{font-size:12px;color:#a1a1aa;text-align:right;}
+  .ev .arrow{color:#52525b;}
+  .ev-headers{font-size:11px;font-weight:600;color:#52525b;text-transform:uppercase;letter-spacing:.05em;padding:10px 22px;display:grid;grid-template-columns:18px 220px 1fr 90px 80px 32px;gap:14px;border-bottom:.5px solid rgba(255,255,255,.06);}
+
+  /* Stats mini */
+  .ministats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:.5px solid rgba(255,255,255,.06);}
+  .ms{padding:18px 22px;border-right:.5px solid rgba(255,255,255,.06);}
+  .ms:last-child{border-right:none;}
+  .ms .lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;}
+  .ms .val{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:6px;}
+  .ms .delta{font-size:11px;color:#22c55e;font-weight:600;margin-top:2px;}
+  .ms .delta.dn{color:#f87171;}
+
+  /* Detail panel (right column) */
+  .detail-h{padding:22px 22px 14px;}
+  .detail-h .ty{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:#a855f7;}
+  .detail-h .id{font-family:'JetBrains Mono',monospace;font-size:11px;color:#52525b;margin-top:4px;}
+  .detail-meta{padding:0 22px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;font-size:12px;}
+  .detail-meta .k{color:#52525b;text-transform:uppercase;font-weight:600;letter-spacing:.05em;font-size:10px;}
+  .detail-meta .v{color:#fff;font-weight:500;margin-top:2px;font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .payload{margin:0 22px 22px;background:#000;border-radius:10px;border:.5px solid rgba(255,255,255,.08);padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;color:#a1a1aa;overflow-x:auto;max-height:340px;overflow-y:auto;}
+  .payload .k{color:#a855f7;}
+  .payload .s{color:#22c55e;}
+  .payload .n{color:#fb7185;}
+  .payload .b{color:#f59e0b;}
+  .detail-actions{display:flex;gap:8px;padding:0 22px 22px;flex-wrap:wrap;}
+
+  /* Empty state in events list right caret */
+  .events-foot{padding:14px 22px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#a1a1aa;border-top:.5px solid rgba(255,255,255,.06);}
+  .events-foot a{color:#a855f7;text-decoration:none;font-weight:600;}
+
+  /* Selected row */
+  .ev.selected{background:rgba(168,85,247,.08);border-left:2px solid #a855f7;padding-left:20px;}
+
+  /* Subscribed events chips */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;padding:18px 22px 22px;}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:5px 10px;border-radius:8px;background:rgba(168,85,247,.10);color:#a855f7;border:.5px solid rgba(168,85,247,.20);}
+  .chip.muted{background:rgba(255,255,255,.04);color:#a1a1aa;border-color:rgba(255,255,255,.08);}
+
+  .health{padding:18px 22px;display:flex;align-items:center;gap:14px;}
+  .health .ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(#22c55e 0 354deg, rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;}
+  .health .ring::after{content:'';width:42px;height:42px;border-radius:50%;background:#0a0a0c;}
+  .health .ring span{position:absolute;font-size:14px;font-weight:700;letter-spacing:-.01em;}
+  .health .ring-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+  .health .info .lbl{font-size:12px;color:#a1a1aa;font-weight:600;text-transform:uppercase;letter-spacing:.06em;}
+  .health .info .val{font-size:18px;font-weight:700;margin-top:2px;}
+  .health .info .sub{font-size:12px;color:#22c55e;margin-top:2px;font-weight:500;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-logo">G</div>
+    <button class="rail-btn"><i data-lucide="layout-dashboard"></i></button>
+    <button class="rail-btn"><i data-lucide="calendar"></i></button>
+    <button class="rail-btn"><i data-lucide="ticket"></i></button>
+    <button class="rail-btn"><i data-lucide="users"></i></button>
+    <button class="rail-btn"><i data-lucide="bar-chart-3"></i></button>
+    <button class="rail-btn active"><i data-lucide="webhook"></i></button>
+    <div class="rail-foot">
+      <button class="rail-btn"><i data-lucide="settings"></i></button>
+      <div class="rail-avatar">M</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">
+        <a href="#">Réglages</a>
+        <i data-lucide="chevron-right"></i>
+        <a href="#">Paiements</a>
+        <i data-lucide="chevron-right"></i>
+        <span style="color:#fff;">Webhook Stripe</span>
+      </div>
+      <div class="topbtns">
+        <button class="btn btn-secondary"><i data-lucide="external-link"></i> Ouvrir dans Stripe</button>
+        <button class="btn btn-primary"><i data-lucide="play"></i> Envoyer un test</button>
+      </div>
+    </div>
+
+    <div class="pgheader">
+      <div>
+        <div class="pgttl"><span class="stripe-mark">S</span>Webhook Stripe</div>
+      </div>
+      <span class="modetag live"><span class="dot"></span> Mode Live</span>
+    </div>
+    <div class="pgsub">Reçois les événements Stripe en temps réel — paiements confirmés, billets émis, remboursements, litiges. Chaque événement est signé avec ton <em>signing secret</em>, vérifie-le côté serveur avant de traiter.</div>
+
+    <div class="content">
+
+      <!-- LEFT COLUMN -->
+      <div class="col">
+
+        <!-- Endpoint configuration -->
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <h3>Endpoint</h3>
+              <div class="sub">L'URL que Stripe appelle quand un événement se produit.</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ghost"><i data-lucide="rotate-cw"></i> Régénérer</button>
+              <button class="btn btn-secondary"><i data-lucide="save"></i> Enregistrer</button>
+            </div>
+          </div>
+
+          <div class="endpoint">
+            <i data-lucide="link" style="width:18px;height:18px;color:#a1a1aa;flex-shrink:0;"></i>
+            <div class="url">https://api.gate.fr/v1/webhooks/stripe</div>
+            <button class="copy" title="Copier"><i data-lucide="copy" style="width:16px;height:16px;"></i></button>
+          </div>
+
+          <div class="card-b">
+            <div class="field">
+              <label>Description <span class="hint">interne · max 80 caractères</span></label>
+              <input class="input" style="font-family:Inter,sans-serif;" value="Production · paiement billets + remboursements">
+            </div>
+
+            <div class="field">
+              <label>Signing secret <span class="hint">à coller dans <code style="background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px;">STRIPE_WEBHOOK_SECRET</code></span></label>
+              <div class="secret-row">
+                <input class="input" type="password" value="whsec_8f3a92d4c1b67e51d8fa204c9b3e6712a4d0c8e1f9a7b2c3" id="sec">
+                <button class="reveal" onclick="const i=document.getElementById('sec');i.type=i.type==='password'?'text':'password';"><i data-lucide="eye" style="width:14px;height:14px;"></i> Voir</button>
+                <button class="reveal"><i data-lucide="copy" style="width:14px;height:14px;"></i> Copier</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>API version</label>
+              <input class="input" value="2025-10-29.acacia" readonly style="opacity:.7;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Health -->
+        <div class="card">
+          <div class="card-h">
+            <h3>Santé du webhook</h3>
+            <span style="font-size:12px;color:#a1a1aa;">7 derniers jours</span>
+          </div>
+          <div class="ministats">
+            <div class="ms"><div class="lbl">Reçus</div><div class="val">2 184</div><div class="delta">+12 % vs sem. dernière</div></div>
+            <div class="ms"><div class="lbl">Réussite</div><div class="val">98,4 %</div><div class="delta">+0,3 pt</div></div>
+            <div class="ms"><div class="lbl">Latence p95</div><div class="val">142 ms</div><div class="delta dn">+18 ms</div></div>
+          </div>
+          <div class="health">
+            <div class="ring-wrap">
+              <div class="ring"></div>
+              <span>98%</span>
+            </div>
+            <div class="info">
+              <div class="lbl">Statut</div>
+              <div class="val">Opérationnel</div>
+              <div class="sub">● Dernier événement reçu il y a 12 s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Events log -->
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <h3>Événements récents</h3>
+              <div class="sub">Cliquer une ligne pour voir le payload + rejouer.</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="iconbtn" title="Rafraîchir"><i data-lucide="rotate-cw"></i></button>
+              <button class="iconbtn" title="Exporter"><i data-lucide="download"></i></button>
+            </div>
+          </div>
+          <div class="filters">
+            <button class="pill active">Tout (2 184)</button>
+            <button class="pill">Réussis</button>
+            <button class="pill">Échecs (34)</button>
+            <button class="pill">En attente</button>
+            <button class="pill">payment_intent.*</button>
+            <button class="pill">charge.refunded</button>
+            <button class="pill">checkout.session.*</button>
+          </div>
+          <div class="ev-headers">
+            <span></span><span>Type</span><span>ID événement</span><span style="text-align:left;">Code</span><span style="text-align:right;">Quand</span><span></span>
+          </div>
+          <div class="ev selected">
+            <span class="st ok"></span>
+            <span class="ty">payment_intent.succeeded</span>
+            <span class="id">evt_3PjK9aHxJq8L2NvR0qX8mZc1</span>
+            <span class="code ok">200 OK</span>
+            <span class="ago">il y a 12 s</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="ev">
+            <span class="st ok"></span>
+            <span class="ty">checkout.session.completed</span>
+            <span class="id">evt_3PjK8wHxJq8L2NvR1aB4cD9e</span>
+            <span class="code ok">200 OK</span>
+            <span class="ago">il y a 14 s</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="ev">
+            <span class="st ok"></span>
+            <span class="ty">charge.succeeded</span>
+            <span class="id">evt_3PjK7vHxJq8L2NvR9zY8xW7v</span>
+            <span class="code ok">200 OK</span>
+            <span class="ago">il y a 18 s</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="ev">
+            <span class="st fail"></span>
+            <span class="ty">charge.refunded</span>
+            <span class="id">evt_3PjK6uHxJq8L2NvR8aB7cD6e</span>
+            <span class="code fail">500 ERR</span>
+            <span class="ago">il y a 2 min</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="ev">
+            <span class="st pend"></span>
+            <span class="ty">payment_intent.processing</span>
+            <span class="id">evt_3PjK5tHxJq8L2NvR7aB6cD5e</span>
+            <span class="code pend">retry 2/5</span>
+            <span class="ago">il y a 3 min</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="ev">
+            <span class="st ok"></span>
+            <span class="ty">payment_intent.succeeded</span>
+            <span class="id">evt_3PjK4sHxJq8L2NvR6aB5cD4e</span>
+            <span class="code ok">200 OK</span>
+            <span class="ago">il y a 5 min</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="ev">
+            <span class="st ok"></span>
+            <span class="ty">customer.created</span>
+            <span class="id">evt_3PjK3rHxJq8L2NvR5aB4cD3e</span>
+            <span class="code ok">200 OK</span>
+            <span class="ago">il y a 7 min</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="ev">
+            <span class="st ok"></span>
+            <span class="ty">invoice.payment_succeeded</span>
+            <span class="id">evt_3PjK2qHxJq8L2NvR4aB3cD2e</span>
+            <span class="code ok">200 OK</span>
+            <span class="ago">il y a 12 min</span>
+            <span class="arrow"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></span>
+          </div>
+          <div class="events-foot">
+            <span>Affiche 8 événements sur 2 184</span>
+            <a href="#">Voir tout l'historique →</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+
+        <!-- Subscribed events -->
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <h3>Événements écoutés</h3>
+              <div class="sub">9 sur 247 disponibles</div>
+            </div>
+            <button class="btn btn-secondary"><i data-lucide="plus"></i> Ajouter</button>
+          </div>
+          <div class="chips">
+            <span class="chip">payment_intent.succeeded</span>
+            <span class="chip">payment_intent.payment_failed</span>
+            <span class="chip">payment_intent.processing</span>
+            <span class="chip">checkout.session.completed</span>
+            <span class="chip">checkout.session.expired</span>
+            <span class="chip">charge.refunded</span>
+            <span class="chip">charge.dispute.created</span>
+            <span class="chip">customer.created</span>
+            <span class="chip">invoice.payment_succeeded</span>
+          </div>
+        </div>
+
+        <!-- Comportement -->
+        <div class="card">
+          <div class="card-h"><h3>Comportement</h3></div>
+          <div class="card-b" style="padding:0 22px;">
+            <div class="toggle-row">
+              <div>
+                <div class="lbl">Endpoint actif</div>
+                <div class="desc">Si désactivé, les événements sont mis en file 24 h.</div>
+              </div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="lbl">Re-livraison automatique</div>
+                <div class="desc">5 tentatives avec backoff exponentiel.</div>
+              </div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="lbl">Alerte mail si échec</div>
+                <div class="desc">Envoyée à <code style="background:rgba(255,255,255,.05);padding:1px 5px;border-radius:4px;font-size:11px;">tech@gate.fr</code></div>
+              </div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="lbl">Mode test inclus</div>
+                <div class="desc">Recevoir aussi les événements en mode test.</div>
+              </div>
+              <div class="switch" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Détail événement sélectionné -->
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <h3>Détail de l'événement</h3>
+              <div class="sub">Sélectionné dans la liste à gauche</div>
+            </div>
+            <span class="modetag live" style="font-size:10px;padding:3px 8px;"><span class="dot"></span> Live</span>
+          </div>
+          <div class="detail-h">
+            <div class="ty">payment_intent.succeeded</div>
+            <div class="id">evt_3PjK9aHxJq8L2NvR0qX8mZc1</div>
+          </div>
+          <div class="detail-meta">
+            <div><div class="k">Reçu</div><div class="v">10 mai 2026 · 22:47:13</div></div>
+            <div><div class="k">Latence</div><div class="v">128 ms</div></div>
+            <div><div class="k">Réponse</div><div class="v" style="color:#22c55e;">200 OK</div></div>
+            <div><div class="k">Tentative</div><div class="v">1 / 5</div></div>
+          </div>
+          <pre class="payload">{
+  <span class="k">"id"</span>: <span class="s">"evt_3PjK9aHxJq8L2NvR0qX8mZc1"</span>,
+  <span class="k">"object"</span>: <span class="s">"event"</span>,
+  <span class="k">"type"</span>: <span class="s">"payment_intent.succeeded"</span>,
+  <span class="k">"livemode"</span>: <span class="b">true</span>,
+  <span class="k">"data"</span>: {
+    <span class="k">"object"</span>: {
+      <span class="k">"id"</span>: <span class="s">"pi_3PjK9aHxJq8L2NvR0Vx7qZ2c"</span>,
+      <span class="k">"amount"</span>: <span class="n">3600</span>,
+      <span class="k">"currency"</span>: <span class="s">"eur"</span>,
+      <span class="k">"status"</span>: <span class="s">"succeeded"</span>,
+      <span class="k">"metadata"</span>: {
+        <span class="k">"event_id"</span>: <span class="s">"gate_evt_halloween_xxl"</span>,
+        <span class="k">"ticket_tier"</span>: <span class="s">"standard"</span>,
+        <span class="k">"qty"</span>: <span class="s">"2"</span>,
+        <span class="k">"buyer"</span>: <span class="s">"usr_4f8a1c"</span>
+      }
+    }
+  }
+}</pre>
+          <div class="detail-actions">
+            <button class="btn btn-primary" style="flex:1;"><i data-lucide="rotate-cw"></i> Rejouer l'événement</button>
+            <button class="btn btn-ghost"><i data-lucide="copy"></i> Copier JSON</button>
+          </div>
+        </div>
+
+        <!-- Zone danger -->
+        <div class="card" style="border-color:rgba(239,68,68,.18);">
+          <div class="card-h"><h3 style="color:#f87171;">Zone sensible</h3></div>
+          <div class="card-b" style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn btn-danger"><i data-lucide="trash-2"></i> Supprimer cet endpoint</button>
+            <p style="margin:0;font-size:12px;color:#a1a1aa;line-height:1.5;">Stripe arrêtera d'envoyer des événements. Les paiements continuent de fonctionner mais ton serveur ne sera plus notifié.</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>

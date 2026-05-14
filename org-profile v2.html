@@ -1,0 +1,19 @@
+function EventCard({ ev, onOpen }) {
+  return (
+    <a href="#" onClick={(e)=>{e.preventDefault();onOpen&&onOpen(ev);}} className="g-evcard">
+      <div className="g-evcard-img" style={{backgroundImage:`linear-gradient(135deg,${ev.c1},${ev.c2})`}}>
+        <span className="g-evcard-letter">{(ev.title||'?')[0]}</span>
+      </div>
+      <span className="g-evcard-shade" />
+      <div className="g-evcard-body">
+        <span className="g-evcard-date">{ev.date}</span>
+        <div className="g-evcard-title">{ev.title}</div>
+        <div className="g-evcard-meta">
+          <span>{ev.city}</span>
+          <span className="g-evcard-price">{ev.price} €</span>
+        </div>
+      </div>
+    </a>
+  );
+}
+window.EventCard = EventCard;

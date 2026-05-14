@@ -1,0 +1,33 @@
+function EventsTable({ events }) {
+  const [tab,setTab] = React.useState('all');
+  const filtered = tab==='all' ? events : events.filter(e=>e.status===tab);
+  return (
+    <div className="a-card">
+      <div className="a-tabs">
+        {[['all','Tous'],['LIVE','En ligne'],['DRAFT','Brouillons'],['ENDED','Terminés']].map(([k,l])=>(
+          <button key={k} className={'a-tab '+(tab===k?'active':'')} onClick={()=>setTab(k)}>{l}</button>
+        ))}
+      </div>
+      <div className="a-evlist">
+        {filtered.map(ev=>(
+          <div key={ev.id} className="a-evrow">
+            <div className="a-evcover" style={{background:`linear-gradient(135deg,${ev.c1},${ev.c2})`}}/>
+            <div className="a-evrow-main">
+              <div className="a-evrow-title">{ev.title}</div>
+              <div className="a-evrow-meta">{ev.date} · {ev.city}</div>
+            </div>
+            <div className="a-evrow-stats">
+              <div><div className="a-evrow-num">{ev.sold}</div><div className="a-evrow-sub">vendus</div></div>
+              <div><div className="a-evrow-num">{ev.revenue}</div><div className="a-evrow-sub">€</div></div>
+            </div>
+            <span className={'g-badge ' + (ev.status==='LIVE'?'g-badge-success':ev.status==='DRAFT'?'g-badge-warning':'g-badge-muted')}>
+              {ev.status==='LIVE'?'En ligne':ev.status==='DRAFT'?'Brouillon':'Terminé'}
+            </span>
+            <button className="g-btn g-btn-secondary g-btn-sm">Gérer</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+window.EventsTable = EventsTable;

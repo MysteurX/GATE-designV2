@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<title>GATE — Profil organisateur</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:#06060a;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 0% 0%,rgba(168,85,247,.10),transparent 60%),
+             radial-gradient(ellipse 60% 40% at 100% 100%,rgba(236,72,153,.08),transparent 60%);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;
+  font-size:13px;font-weight:600;border-radius:11px;border:none;cursor:pointer;font-family:inherit;transition:.15s;}
+.btn i{width:13px;height:13px;}
+.btn-primary{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 4px 18px rgba(168,85,247,.30);}
+.btn-secondary{background:rgba(255,255,255,.06);color:#fff;border:.5px solid rgba(255,255,255,.10);}
+.btn-ghost{background:transparent;color:#a1a1aa;border:.5px solid rgba(255,255,255,.10);}
+.page{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 0 100px;}
+.topnav{position:sticky;top:0;z-index:40;background:rgba(6,6,10,.70);backdrop-filter:blur(28px);
+  padding:14px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:.5px solid rgba(255,255,255,.05);}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#a855f7,#ec4899);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.banner{height:280px;background:linear-gradient(135deg,#1a0533 0%,#3a0a5e 50%,#0d0a2e 100%);position:relative;overflow:hidden;}
+.banner::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle 500px at 30% 60%,rgba(168,85,247,.35),transparent 70%);}
+.banner::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,#06060a 100%);}
+.profile-head{display:flex;align-items:flex-end;gap:22px;padding:0 48px;margin-top:-52px;position:relative;z-index:2;margin-bottom:32px;}
+.org-av{width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);
+  display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;border:4px solid #06060a;flex-shrink:0;}
+.profile-nm{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1;display:flex;align-items:center;gap:10px;}
+.verif{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:#22c55e;font-weight:600;}
+.verif i{width:14px;height:14px;}
+.profile-meta{font-size:14px;color:#a1a1aa;margin-top:6px;}
+.profile-stats{display:flex;gap:24px;margin-top:12px;}
+.ps .v{font-size:22px;font-weight:800;letter-spacing:-.02em;}
+.ps .l{font-size:11px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-top:3px;}
+.profile-actions{display:flex;gap:8px;margin-left:auto;padding-bottom:8px;flex-shrink:0;}
+.body{display:grid;grid-template-columns:1fr 300px;gap:40px;padding:0 48px;}
+.sec{margin-bottom:36px;}
+.sec-h{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.10em;color:#a855f7;margin-bottom:12px;}
+.sec-ttl{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0 0 14px;}
+.lead{font-size:15px;color:#e4e4e7;line-height:1.65;}
+.ev-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.evcard{background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;transition:.12s;}
+.evcard:hover{border-color:rgba(168,85,247,.25);transform:translateY(-2px);}
+.evcard-img{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900;color:rgba(255,255,255,.10);position:relative;}
+.evcard-tag{position:absolute;top:10px;left:10px;padding:3px 9px;border-radius:9999px;background:rgba(0,0,0,.45);
+  backdrop-filter:blur(8px);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:#22c55e;}
+.evcard-b{padding:12px 14px 14px;}
+.evcard-ttl{font-size:14px;font-weight:700;letter-spacing:-.01em;}
+.evcard-meta{font-size:11px;color:#a1a1aa;margin-top:4px;}
+.evcard-pr{font-size:14px;font-weight:700;color:#a855f7;margin-top:6px;}
+.sider-card{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:16px;margin-bottom:14px;overflow:hidden;}
+.sider-card-h{padding:14px 18px;border-bottom:.5px solid rgba(255,255,255,.05);font-size:14px;font-weight:700;}
+.sider-card-b{padding:14px 18px;}
+.review{display:flex;gap:10px;padding:10px 0;border-bottom:.5px solid rgba(255,255,255,.04);}
+.review:last-child{border-bottom:none;}
+.review-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;}
+.review-nm{font-size:12px;font-weight:600;}
+.review-txt{font-size:12px;color:#a1a1aa;margin-top:3px;line-height:1.4;}
+.stars{color:#f59e0b;font-size:11px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="topnav">
+    <span class="logo">GATE</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary"><i data-lucide="search"></i></button>
+      <button class="btn btn-secondary">Connexion</button>
+    </div>
+  </nav>
+  <div class="banner"></div>
+  <div class="profile-head">
+    <div class="org-av">M</div>
+    <div style="padding-bottom:8px;">
+      <div class="profile-nm">Mystère X <span class="verif"><i data-lucide="badge-check"></i> Vérifié</span></div>
+      <div class="profile-meta">Paris · Organisateur depuis jan. 2024 · <strong style="color:#fff;">42</strong> événements organisés</div>
+      <div class="profile-stats">
+        <div class="ps"><div class="v">42</div><div class="l">Événements</div></div>
+        <div class="ps"><div class="v">28 400</div><div class="l">Billets vendus</div></div>
+        <div class="ps"><div class="v">4,8 ★</div><div class="l">Note moyenne</div></div>
+        <div class="ps"><div class="v">2 348</div><div class="l">Abonnés</div></div>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <button class="btn btn-primary"><i data-lucide="heart"></i> Suivre</button>
+      <button class="btn btn-secondary"><i data-lucide="share-2"></i> Partager</button>
+    </div>
+  </div>
+  <div class="body">
+    <div>
+      <div class="sec">
+        <div class="sec-h">À propos</div>
+        <div class="lead">Collectif parisien de nightlife et culture. Soirées étudiantes, club nights house et techno, concerts indé et afterworks rooftop depuis 2022. On travaille avec les meilleures salles parisiennes — Wagram, Glazart, Rex Club.</div>
+      </div>
+      <div class="sec">
+        <div class="sec-h">Prochains événements</div>
+        <div class="sec-ttl">À venir.</div>
+        <div class="ev-grid">
+          <div class="evcard">
+            <div class="evcard-img" style="background:linear-gradient(135deg,#1a0533,#0d1117);">H<span class="evcard-tag">● En vente</span></div>
+            <div class="evcard-b"><div class="evcard-ttl">Halloween XXL</div><div class="evcard-meta">Sam 31 oct · Paris</div><div class="evcard-pr">À partir de 15 €</div></div>
+          </div>
+          <div class="evcard">
+            <div class="evcard-img" style="background:linear-gradient(135deg,#1a0a2e,#030303);">É<span class="evcard-tag">● En vente</span></div>
+            <div class="evcard-b"><div class="evcard-ttl">Élektro Sunset 2026</div><div class="evcard-meta">14–15 juin · Marseille</div><div class="evcard-pr">À partir de 32 €</div></div>
+          </div>
+          <div class="evcard">
+            <div class="evcard-img" style="background:linear-gradient(135deg,#0d1f2d,#030303);">A<span class="evcard-tag" style="color:#f59e0b;">Bientôt</span></div>
+            <div class="evcard-b"><div class="evcard-ttl">Afterwork Rooftop</div><div class="evcard-meta">Jeu 21 mai · Bordeaux</div><div class="evcard-pr">À partir de 9 €</div></div>
+          </div>
+          <div class="evcard">
+            <div class="evcard-img" style="background:linear-gradient(135deg,#1a1a0a,#030303);">C<span class="evcard-tag">● En vente</span></div>
+            <div class="evcard-b"><div class="evcard-ttl">Club Night — House Live</div><div class="evcard-meta">Sam 18 avr · Paris</div><div class="evcard-pr">À partir de 18 €</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <div class="sider-card">
+        <div class="sider-card-h">Avis · 4,8 / 5</div>
+        <div class="sider-card-b">
+          <div class="review">
+            <div class="review-av" style="background:linear-gradient(135deg,#0ea5e9,#22d3ee);">S</div>
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;"><div class="review-nm">Sasha L.</div><div class="stars">★★★★★</div></div>
+              <div class="review-txt">Super soirée, DJ au top, ambiance incroyable. Reviens vite !</div>
+            </div>
+          </div>
+          <div class="review">
+            <div class="review-av" style="background:linear-gradient(135deg,#22c55e,#10b981);">M</div>
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;"><div class="review-nm">Maxime R.</div><div class="stars">★★★★☆</div></div>
+              <div class="review-txt">Très bien organisé, juste un peu de file à l'entrée.</div>
+            </div>
+          </div>
+          <div class="review">
+            <div class="review-av" style="background:linear-gradient(135deg,#a855f7,#ec4899);">C</div>
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;"><div class="review-nm">Clara M.</div><div class="stars">★★★★★</div></div>
+              <div class="review-txt">Le meilleur event de ma saison, on adore.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sider-card">
+        <div class="sider-card-h">Contact</div>
+        <div class="sider-card-b" style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-secondary" style="width:100%;justify-content:flex-start;"><i data-lucide="mail"></i> Envoyer un message</button>
+          <button class="btn btn-ghost" style="width:100%;justify-content:flex-start;"><i data-lucide="external-link"></i> mysterex.fr</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>

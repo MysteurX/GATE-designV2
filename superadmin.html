@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Gate Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/admin-panel.css">
+  <link rel="stylesheet" href="/assets/css/animate.min.css">
+  <link rel="stylesheet" href="/assets/css/gate-animations.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: 'Inter', system-ui, sans-serif; }
+    body.scanner-fullscreen { display: flex; flex-direction: column; height: 100vh; }
+
+    /* === HEADER === */
+    .scan-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 30;
+      padding: env(safe-area-inset-top, 12px) 16px 12px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 70%, transparent 100%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      backdrop-filter: blur(8px);
+    }
+    .scan-header-back {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      font-size: 20px;
+    }
+    .scan-header-event {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      padding: 8px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      transition: background .2s;
+    }
+    .scan-header-event:active { background: rgba(255,255,255,0.18); }
+    .scan-header-event-label { font-size: 0.65rem; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.05em; }
+    .scan-header-event-name { font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .scan-header-stats {
+      display: flex; gap: 6px; flex-shrink: 0;
+    }
+    .scan-stat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-width: 36px; text-align: center;
+    }
+    .scan-stat-ok { background: rgba(34,197,94,0.2); color: #22c55e; border: 1px solid rgba(34,197,94,0.4); }
+    .scan-stat-late { background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid rgba(245,158,11,0.4); }
+    .scan-stat-bad { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
+
+    /* === CAMERA === */
+    .scan-camera-wrap {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #000;
+      z-index: 1;
+    }
+    .scan-camera-wrap video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .scan-camera-wrap canvas { display: none; }
+
+    /* Reticle */
+    .scan-reticle {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(70vw, 320px);
+      aspect-ratio: 1;
+      border-radius: 24px;
+      pointer-events: none;
+    }
+    .scan-reticle-corner {
+      position: absolute;
+      width: 32px; height: 32px;
+      border-color: rgba(255,255,255,0.85);
+      border-style: solid;
+      border-width: 0;
+    }
+    .scan-reticle-corner.tl { top: -2px; left: -2px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 24px; }
+    .scan-reticle-corner.tr { top: -2px; right: -2px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 24px; }
+    .scan-reticle-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 24px; }
+    .scan-reticle-corner.br { bottom: -2px; right: -2px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 24px; }
+    .scan-reticle-line {
+      position: absolute;
+      left: 4%; right: 4%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #a855f7 50%, transparent);
+      animation: scanLine 2.4s ease-in-out infinite;
+      box-shadow: 0 0 12px #a855f7;
+    }
+    @keyframes scanLine {
+      0%, 100% { top: 8%; }
+      50% { top: 92%; }
+    }
+    .scan-hint {
+      position: absolute;
+      top: calc(50% + min(35vw, 175px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* === FEEDBACK OVERLAY === */
+    .scan-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 50;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      padding: 20px;
+      text-align: center;
+    }
+    .scan-overlay.show { opacity: 1; pointer-events: all; }
+    .scan-overlay.ok { background: radial-gradient(circle at center, rgba(34,197,94,0.55) 0%, rgba(0,0,0,0.85) 100%); }
+    .scan-overlay.late { background: radial-gradient(circle at center, rgba(245,158,11,0.55) 0%, rgba(0,0,0,0.85) 100%); }
+    .scan-overlay.bad { background: radial-gradient(circle at center, rgba(239,68,68,0.55) 0%, rgba(0,0,0,0.85) 100%); }
+    .scan-overlay-icon {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem;
+      animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1);
+      flex-shrink: 0;
+    }
+    .scan-overlay.ok .scan-overlay-icon { background: #22c55e; box-shadow: 0 0 60px rgba(34,197,94,0.8); }
+    .scan-overlay.late .scan-overlay-icon { background: #f59e0b; box-shadow: 0 0 60px rgba(245,158,11,0.8); }
+    .scan-overlay.bad .scan-overlay-icon { background: #ef4444; box-shadow: 0 0 60px rgba(239,68,68,0.8); }
+    @keyframes popIn { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+    .scan-overlay-title { font-size: 1.5rem; font-weight: 800; }
+    .scan-overlay-msg { font-size: 1rem; opacity: 0.95; max-width: 420px; line-height: 1.4; }
+    .scan-overlay-info { font-size: 0.85rem; opacity: 0.8; }
+
+    /* === RECENT SCANS === */
+    .scan-recent {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 20;
+      padding: 12px 12px calc(env(safe-area-inset-bottom, 12px) + 12px);
+      background: linear-gradient(0deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.7) 70%, transparent 100%);
+      max-height: 32vh;
+      overflow-y: auto;
+      backdrop-filter: blur(8px);
+    }
+    .scan-recent-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+      padding: 2px 4px 8px;
+    }
+    .scan-recent-list { display: flex; flex-direction: column; gap: 6px; }
+    .scan-recent-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+    .scan-recent-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .scan-recent-dot.ok { background: #22c55e; }
+    .scan-recent-dot.late { background: #f59e0b; }
+    .scan-recent-dot.bad { background: #ef4444; }
+    .scan-recent-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .scan-recent-time { font-size: 0.7rem; opacity: 0.55; flex-shrink: 0; }
+
+    /* === EVENT PICKER MODAL === */
+    .scan-modal {
+      position: fixed; inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .scan-modal.show { display: flex; animation: fadeIn .2s; }
+    .scan-modal-content {
+      background: #1a1a1a;
+      border-radius: 20px 20px 0 0;
+      width: 100%; max-width: 600px;
+      max-height: 80vh;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      animation: slideUp .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .scan-modal-header {
+      padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .scan-modal-title { font-size: 1.1rem; font-weight: 700; }
+    .scan-modal-close {
+      background: rgba(255,255,255,0.1); border: none; color: #fff;
+      width: 36px; height: 36px; border-radius: 50%;
+      cursor: pointer; font-size: 18px;
+    }
+    .scan-modal-body { padding: 12px; overflow-y: auto; flex: 1; }
+    .scan-event-option {
+      display: block; width: 100%; text-align: left;
+      padding: 14px 16px; margin-bottom: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: #fff; font-size: 0.95rem;
+      cursor: pointer; transition: background .15s;
+    }
+    .scan-event-option:hover, .scan-event-option:active { background: rgba(255,255,255,0.12); }
+    .scan-event-option.active { background: rgba(168,85,247,0.2); border-color: #a855f7; }
+    .scan-event-option-name { font-weight: 600; margin-bottom: 4px; }
+    .scan-event-option-meta { font-size: 0.75rem; opacity: 0.6; }
+
+    /* === LOADING / ERROR === */
+    .scan-state {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px;
+      z-index: 200;
+      background: #000;
+      padding: 24px;
+      text-align: center;
+    }
+    .scan-state-spinner {
+      width: 50px; height: 50px;
+      border: 4px solid rgba(255,255,255,0.15);
+      border-top-color: #a855f7;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .scan-state h2 { font-size: 1.3rem; margin: 0; }
+    .scan-state p { opacity: 0.7; max-width: 400px; line-height: 1.5; margin: 0; }
+    .scan-state button {
+      padding: 12px 24px;
+      background: #a855f7; color: #fff;
+      border: none; border-radius: 12px;
+      font-weight: 600; font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .hidden { display: none !important; }
+
+    /* === MANUAL INPUT FALLBACK === */
+    .scan-manual {
+      position: fixed;
+      top: 80px; right: 12px;
+      z-index: 25;
+    }
+    .scan-manual-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .scan-manual-input {
+      position: fixed;
+      top: 130px; left: 12px; right: 12px;
+      z-index: 25;
+      padding: 12px;
+      background: rgba(0,0,0,0.85);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      display: none;
+      gap: 8px;
+    }
+    .scan-manual-input.show { display: flex; }
+    .scan-manual-input input {
+      flex: 1;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .scan-manual-input button {
+      padding: 10px 16px;
+      background: #a855f7;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="scanner-fullscreen">
+  <!-- Etat: chargement / permission -->
+  <div class="scan-state" id="loadingState">
+    <div class="scan-state-spinner"></div>
+    <h2>Chargement…</h2>
+  </div>
+
+  <!-- Etat: erreur permission camera -->
+  <div class="scan-state hidden" id="permissionState">
+    <div style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+    <h2>Autoriser la caméra</h2>
+    <p>Pour scanner les billets, autorisez l'accès à la caméra de votre appareil.</p>
+    <button onclick="initCamera()" data-testid="grant-camera-btn">Autoriser la caméra</button>
+  </div>
+
+  <!-- Etat: pas d'événement -->
+  <div class="scan-state hidden" id="noEventState">
+    <div style="display:flex;align-items:center;justify-content:center;width:48px;height:48px;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg></div>
+    <h2>Aucun événement</h2>
+    <p>Vous n'avez aucun événement actif à scanner.</p>
+    <button onclick="window.location.href='/admin/index.html'">Retour au dashboard</button>
+  </div>
+
+  <!-- Camera fullscreen -->
+  <div class="scan-camera-wrap hidden" id="cameraWrap">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="canvas"></canvas>
+    <div class="scan-reticle">
+      <span class="scan-reticle-corner tl"></span>
+      <span class="scan-reticle-corner tr"></span>
+      <span class="scan-reticle-corner bl"></span>
+      <span class="scan-reticle-corner br"></span>
+      <span class="scan-reticle-line"></span>
+    </div>
+    <div class="scan-hint" id="scanHint">Centrez le QR code</div>
+  </div>
+
+  <!-- Header -->
+  <header class="scan-header hidden" id="scanHeader">
+    <button class="scan-header-back" onclick="window.location.href='/admin/index.html'" aria-label="Retour">
+      ←
+    </button>
+    <button class="scan-header-event" onclick="openEventPicker()" data-testid="open-event-picker">
+      <div class="scan-header-event-label">Événement</div>
+      <div class="scan-header-event-name" id="currentEventName">Tous les événements</div>
+    </button>
+    <div class="scan-header-stats">
+      <div class="scan-stat-pill scan-stat-ok" id="statOk" data-testid="stat-ok">0</div>
+      <div class="scan-stat-pill scan-stat-late" id="statLate" data-testid="stat-late">0</div>
+      <div class="scan-stat-pill scan-stat-bad" id="statBad" data-testid="stat-bad">0</div>
+    </div>
+  </header>
+
+  <!-- Saisie manuelle (FAB) -->
+  <div class="hidden" id="manualWrap">
+    <button class="scan-manual-btn scan-manual" onclick="toggleManualInput()" title="Saisie manuelle" aria-label="Saisie manuelle" data-testid="toggle-manual">⌨</button>
+    <div class="scan-manual-input" id="manualInputBox">
+      <input type="text" id="manualInput" placeholder="Code QR..." autocomplete="off" data-testid="manual-input">
+      <button onclick="submitManual()" data-testid="manual-submit">OK</button>
+    </div>
+  </div>
+
+  <!-- Recent scans -->
+  <div class="scan-recent hidden" id="recentBox">
+    <div class="scan-recent-title">Derniers scans</div>
+    <div class="scan-recent-list" id="recentList"></div>
+  </div>
+
+  <!-- Feedback overlay -->
+  <div class="scan-overlay" id="overlay">
+    <div class="scan-overlay-icon" id="overlayIcon"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div class="scan-overlay-title" id="overlayTitle"></div>
+    <div class="scan-overlay-msg" id="overlayMsg"></div>
+    <div class="scan-overlay-info" id="overlayInfo"></div>
+  </div>
+
+  <!-- Event picker modal -->
+  <div class="scan-modal" id="eventModal">
+    <div class="scan-modal-content">
+      <div class="scan-modal-header">
+        <div class="scan-modal-title">Choisir un événement</div>
+        <button class="scan-modal-close" onclick="closeEventPicker()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="scan-modal-body" id="eventList"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    // ============ STATE ============
+    let currentUser = null;
+    let stream = null;
+    let detector = null;          // BarcodeDetector instance (if supported)
+    let useNative = false;         // true if BarcodeDetector available
+    let scanLoopId = null;
+    let recentScansCache = new Map(); // qr -> timestamp (cooldown)
+    const COOLDOWN_MS = 1500;
+    const recent = [];             // visible last scans
+    const stats = { ok: 0, late: 0, bad: 0 };
+    let events = [];
+    let selectedEventId = '';
+    let isProcessing = false;
+    let audioCtx = null;
+
+    // ============ INIT ============
+    (async () => {
+      try {
+        currentUser = await Auth.init();
+        if (!currentUser || !['SCANNER', 'ORG_ADMIN', 'SUPER_ADMIN'].includes(currentUser.role)) {
+          window.location.href = '/auth.html';
+          return;
+        }
+
+        // SCANNER avec accès expiré
+        if (currentUser.role === 'SCANNER' && currentUser.access_expires_at) {
+          if (new Date(currentUser.access_expires_at) < new Date()) {
+            alert('Votre accès a expiré.');
+            await Auth.logout();
+            return;
+          }
+        }
+
+        // Charger les événements
+        await loadEvents();
+
+        if (events.length === 0) {
+          document.getElementById('loadingState').classList.add('hidden');
+          document.getElementById('noEventState').classList.remove('hidden');
+          return;
+        }
+
+        // SCANNER avec assigned_event_id
+        if (currentUser.role === 'SCANNER' && currentUser.assigned_event_id) {
+          selectedEventId = currentUser.assigned_event_id;
+        } else if (events.length === 1) {
+          selectedEventId = events[0].event_id;
+        }
+        updateEventDisplay();
+
+        document.getElementById('loadingState').classList.add('hidden');
+
+        // Vérifier le support BarcodeDetector
+        if ('BarcodeDetector' in window) {
+          try {
+            const supported = await BarcodeDetector.getSupportedFormats();
+            if (supported.includes('qr_code')) {
+              detector = new BarcodeDetector({ formats: ['qr_code'] });
+              useNative = true;
+            }
+          } catch (e) { /* fallback */ }
+        }
+
+        await initCamera();
+      } catch (err) {
+        console.error('Init error:', err);
+        document.getElementById('loadingState').innerHTML = '<h2>Erreur de chargement</h2><p>' + (err.message || '') + '</p>';
+      }
+    })();
+
+    async function loadEvents() {
+      try {
+        const res = await fetch('/api/events.php?action=admin_list', { credentials: 'include' });
+        const data = await res.json();
+        // Filtrer aux événements live ou à venir
+        const now = Date.now();
+        events = (Array.isArray(data) ? data : [])
+          .filter(e => e.status === 'LIVE' || e.status === 'DRAFT')
+          .filter(e => !e.date_end || new Date(e.date_end).getTime() > now - 86400000); // tolere 1j de retard
+      } catch (err) {
+        console.error('loadEvents:', err);
+        events = [];
+      }
+    }
+
+    function updateEventDisplay() {
+      const evt = events.find(e => e.event_id === selectedEventId);
+      document.getElementById('currentEventName').textContent =
+        evt ? evt.title : 'Tous les événements';
+    }
+
+    // ============ CAMERA ============
+    async function initCamera() {
+      document.getElementById('permissionState').classList.add('hidden');
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        const video = document.getElementById('video');
+        video.srcObject = stream;
+        await video.play();
+
+        // Show UI
+        document.getElementById('cameraWrap').classList.remove('hidden');
+        document.getElementById('scanHeader').classList.remove('hidden');
+        document.getElementById('manualWrap').classList.remove('hidden');
+        document.getElementById('recentBox').classList.remove('hidden');
+
+        startScanLoop();
+      } catch (err) {
+        console.error('Camera error:', err);
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('permissionState').classList.remove('hidden');
+        const p = document.querySelector('#permissionState p');
+        if (p && err.name === 'NotAllowedError') {
+          p.textContent = 'Accès refusé. Activez la caméra dans les réglages du navigateur.';
+        }
+      }
+    }
+
+    function startScanLoop() {
+      if (scanLoopId) cancelAnimationFrame(scanLoopId);
+      const video = document.getElementById('video');
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      const tick = async () => {
+        if (!video.videoWidth || isProcessing) {
+          scanLoopId = requestAnimationFrame(tick);
+          return;
+        }
+
+        let qrText = null;
+
+        if (useNative && detector) {
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length > 0) qrText = codes[0].rawValue;
+          } catch (e) { /* sometimes throws on hidden */ }
+        } else if (typeof jsQR === 'function') {
+          // Downscale for perf
+          const w = video.videoWidth;
+          const h = video.videoHeight;
+          const scale = Math.min(640 / w, 480 / h, 1);
+          canvas.width = Math.floor(w * scale);
+          canvas.height = Math.floor(h * scale);
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+          if (code && code.data) qrText = code.data;
+        }
+
+        if (qrText) handleDetectedQR(qrText);
+        scanLoopId = requestAnimationFrame(tick);
+      };
+      scanLoopId = requestAnimationFrame(tick);
+    }
+
+    // ============ HANDLE QR ============
+    function handleDetectedQR(qrRaw) {
+      const qr = String(qrRaw).trim();
+      if (!qr) return;
+
+      const now = Date.now();
+      // Anti-double-scan via Set/Map
+      const last = recentScansCache.get(qr);
+      if (last && now - last < COOLDOWN_MS) return;
+      recentScansCache.set(qr, now);
+      // Purge old entries
+      if (recentScansCache.size > 50) {
+        for (const [k, v] of recentScansCache) {
+          if (now - v > COOLDOWN_MS * 4) recentScansCache.delete(k);
+        }
+      }
+
+      validateScan(qr);
+    }
+
+    async function validateScan(qr) {
+      if (isProcessing) return;
+      isProcessing = true;
+      try {
+        const res = await fetch('/api/tickets.php?action=scan', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ qr_code_hash: qr, event_id: selectedEventId })
+        });
+        const data = await res.json();
+        showResult(data, qr);
+      } catch (err) {
+        showResult({ status: 'INVALID', message: 'Erreur réseau', valid: false }, qr);
+      } finally {
+        // Brief lock so the next tick won't re-fire on the same code
+        setTimeout(() => { isProcessing = false; }, 800);
+      }
+    }
+
+    // ============ FEEDBACK ============
+    function showResult(data, qr) {
+      const status = data.status || (data.valid ? 'OK' : 'INVALID');
+      const overlay = document.getElementById('overlay');
+      const icon = document.getElementById('overlayIcon');
+      const title = document.getElementById('overlayTitle');
+      const msg = document.getElementById('overlayMsg');
+      const info = document.getElementById('overlayInfo');
+
+      overlay.classList.remove('ok', 'late', 'bad');
+
+      let kind = 'bad';
+      let titleText = 'Refusé';
+      let iconSvg = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+      if (status === 'OK') {
+        kind = 'ok'; titleText = 'Validé !'; iconSvg = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        stats.ok++;
+        playSound('ok'); vibrate([60]);
+      } else if (status === 'LATE') {
+        kind = 'late'; titleText = 'En retard'; iconSvg = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+        stats.late++;
+        playSound('late'); vibrate([100, 50, 100]);
+      } else if (status === 'ALREADY_SCANNED') {
+        kind = 'bad'; titleText = 'Déjà scanné'; iconSvg = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>';
+        stats.bad++;
+        playSound('bad'); vibrate([200, 100, 200]);
+      } else {
+        kind = 'bad'; titleText = 'Refusé'; iconSvg = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        stats.bad++;
+        playSound('bad'); vibrate([200, 100, 200]);
+      }
+
+      overlay.classList.add(kind);
+      icon.innerHTML = iconSvg;
+      title.textContent = titleText;
+      msg.textContent = data.message || '';
+      const buyer = data.ticket?.buyer_name || '';
+      const tier = data.ticket?.tier_name_full || data.ticket?.tier_name || '';
+      info.textContent = [buyer, tier].filter(Boolean).join(' · ');
+
+      overlay.classList.add('show');
+      setTimeout(() => overlay.classList.remove('show'), 900);
+
+      addRecent(qr, kind, data.message || titleText, tier || buyer);
+      updateStats();
+    }
+
+    function addRecent(qr, kind, label, sub) {
+      recent.unshift({ qr: qr.slice(0, 12), kind, label, sub: sub || '', time: new Date() });
+      if (recent.length > 12) recent.length = 12;
+      const list = document.getElementById('recentList');
+      list.innerHTML = recent.map(r => `
+        <div class="scan-recent-item">
+          <span class="scan-recent-dot ${r.kind}"></span>
+          <span class="scan-recent-text">${escapeHtml(r.label)}${r.sub ? ' — ' + escapeHtml(r.sub) : ''}</span>
+          <span class="scan-recent-time">${r.time.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateStats() {
+      document.getElementById('statOk').textContent = stats.ok;
+      document.getElementById('statLate').textContent = stats.late;
+      document.getElementById('statBad').textContent = stats.bad;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    // ============ AUDIO ============
+    function getAudio() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      }
+      return audioCtx;
+    }
+    function playSound(kind) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      try { if (ctx.state === 'suspended') ctx.resume(); } catch (e) {}
+      const now = ctx.currentTime;
+      if (kind === 'ok') {
+        // Beep aigu agréable
+        beep(ctx, 880, now, 0.08, 'sine', 0.25);
+        beep(ctx, 1320, now + 0.08, 0.08, 'sine', 0.18);
+      } else if (kind === 'late') {
+        beep(ctx, 660, now, 0.1, 'square', 0.18);
+        beep(ctx, 660, now + 0.16, 0.1, 'square', 0.18);
+      } else {
+        beep(ctx, 200, now, 0.18, 'sawtooth', 0.25);
+        beep(ctx, 140, now + 0.18, 0.2, 'sawtooth', 0.25);
+      }
+    }
+    function beep(ctx, freq, when, dur, type, vol) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, when);
+      gain.gain.setValueAtTime(0, when);
+      gain.gain.linearRampToValueAtTime(vol, when + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, when + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(when);
+      osc.stop(when + dur + 0.05);
+    }
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    // ============ EVENT PICKER ============
+    function openEventPicker() {
+      const list = document.getElementById('eventList');
+      const allOption = `
+        <button class="scan-event-option ${!selectedEventId ? 'active' : ''}" onclick="pickEvent('')">
+          <div class="scan-event-option-name">Tous les événements</div>
+          <div class="scan-event-option-meta">Scan global</div>
+        </button>`;
+      list.innerHTML = allOption + events.map(e => `
+        <button class="scan-event-option ${selectedEventId === e.event_id ? 'active' : ''}" onclick="pickEvent('${e.event_id}')">
+          <div class="scan-event-option-name">${escapeHtml(e.title)}</div>
+          <div class="scan-event-option-meta">${e.date_start ? new Date(e.date_start).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''} · ${escapeHtml(e.city || '')}</div>
+        </button>
+      `).join('');
+      document.getElementById('eventModal').classList.add('show');
+    }
+    function closeEventPicker() {
+      document.getElementById('eventModal').classList.remove('show');
+    }
+    function pickEvent(eventId) {
+      selectedEventId = eventId;
+      updateEventDisplay();
+      closeEventPicker();
+      // Reset cooldown
+      recentScansCache.clear();
+    }
+
+    // ============ MANUAL INPUT ============
+    function toggleManualInput() {
+      const box = document.getElementById('manualInputBox');
+      box.classList.toggle('show');
+      if (box.classList.contains('show')) {
+        document.getElementById('manualInput').focus();
+      }
+    }
+    function submitManual() {
+      const input = document.getElementById('manualInput');
+      const v = input.value.trim();
+      if (!v) return;
+      input.value = '';
+      document.getElementById('manualInputBox').classList.remove('show');
+      handleDetectedQR(v);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && document.activeElement?.id === 'manualInput') submitManual();
+    });
+
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      if (scanLoopId) cancelAnimationFrame(scanLoopId);
+    });
+  </script>
+</body>
+</html>

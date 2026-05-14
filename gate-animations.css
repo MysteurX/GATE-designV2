@@ -1,0 +1,966 @@
+/* ============================================
+   GATE - Panel Organisateur (Style Kanma)
+   Violet Néon Theme
+   ============================================ */
+
+/* === Variables === */
+:root {
+  --org-bg: #0a0a0a;
+  --org-bg-secondary: #111111;
+  --org-bg-card: #161616;
+  --org-bg-hover: #1a1a1a;
+  --org-border: #2a2a2a;
+  --org-border-light: #333333;
+  
+  /* Violet Néon */
+  --org-accent: #a855f7;
+  --org-accent-bright: #c084fc;
+  --org-accent-glow: rgba(168, 85, 247, 0.4);
+  --org-accent-dim: rgba(168, 85, 247, 0.15);
+  
+  /* Texte */
+  --org-text: #ffffff;
+  --org-text-secondary: #a1a1aa;
+  --org-text-muted: #71717a;
+  
+  /* États */
+  --org-success: #22c55e;
+  --org-warning: #f59e0b;
+  --org-error: #ef4444;
+  --org-info: #3b82f6;
+  
+  /* Dimensions */
+  --org-sidebar-width: 80px;
+  --org-header-height: 56px;
+}
+
+/* === Reset & Base === */
+.org-panel {
+  background: var(--org-bg);
+  min-height: 100vh;
+  color: var(--org-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.org-panel * {
+  box-sizing: border-box;
+}
+
+/* === Layout Principal === */
+.org-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* === Sidebar Événements (Gauche) === */
+.org-sidebar {
+  width: var(--org-sidebar-width);
+  background: var(--org-bg);
+  border-right: 1px solid var(--org-border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: width 0.3s ease;
+}
+
+.org-sidebar.expanded {
+  width: 240px;
+}
+
+/* Logo */
+.org-sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--org-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60px;
+}
+
+.org-logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--org-accent);
+  letter-spacing: -0.02em;
+}
+
+.org-sidebar.expanded .org-logo {
+  font-size: 1.5rem;
+}
+
+/* Bouton Créer Événement */
+.org-create-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--org-accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  transition: all 0.2s ease;
+  margin: 12px auto;
+}
+
+.org-create-btn:hover {
+  background: var(--org-accent-bright);
+  transform: scale(1.05);
+  box-shadow: 0 0 20px var(--org-accent-glow);
+}
+
+.org-sidebar.expanded .org-create-btn {
+  width: calc(100% - 24px);
+  margin: 12px;
+  border-radius: 8px;
+}
+
+.org-create-btn span {
+  display: none;
+}
+
+.org-sidebar.expanded .org-create-btn span {
+  display: inline;
+  margin-left: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Liste Événements */
+.org-events-title {
+  padding: 12px 16px 8px;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--org-text-muted);
+  display: none;
+}
+
+.org-sidebar.expanded .org-events-title {
+  display: block;
+}
+
+.org-events-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.org-event-card {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  margin-bottom: 8px;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  aspect-ratio: 1;
+}
+
+.org-sidebar.expanded .org-event-card {
+  aspect-ratio: 16/9;
+}
+
+.org-event-card:hover {
+  border-color: var(--org-border-light);
+}
+
+.org-event-card.active {
+  border-color: var(--org-accent);
+  box-shadow: 0 0 15px var(--org-accent-glow);
+}
+
+.org-event-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.org-event-card-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.9));
+  display: none;
+}
+
+.org-sidebar.expanded .org-event-card-info {
+  display: block;
+}
+
+.org-event-card-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.org-event-card-meta {
+  font-size: 0.65rem;
+  color: var(--org-text-secondary);
+  display: flex;
+  gap: 8px;
+}
+
+/* Toggle Sidebar */
+.org-sidebar-toggle {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  color: var(--org-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 101;
+  transition: all 0.2s ease;
+}
+
+.org-sidebar-toggle:hover {
+  background: var(--org-accent);
+  border-color: var(--org-accent);
+  color: white;
+}
+
+/* === Zone Principale === */
+.org-main {
+  flex: 1;
+  margin-left: var(--org-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.3s ease;
+}
+
+.org-sidebar.expanded ~ .org-main {
+  margin-left: 240px;
+}
+
+/* === Header avec Onglets === */
+.org-header {
+  background: var(--org-bg);
+  border-bottom: 1px solid var(--org-border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--org-header-height);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.org-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.org-tab {
+  padding: 16px 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--org-text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.org-tab:hover {
+  color: var(--org-text);
+}
+
+.org-tab.active {
+  color: var(--org-accent);
+}
+
+.org-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--org-accent);
+}
+
+.org-header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* === Contenu Principal === */
+.org-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.org-content-hidden {
+  display: none;
+}
+
+/* === Section Title === */
+.org-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--org-accent);
+  margin-bottom: 16px;
+}
+
+/* === Cards Stats === */
+.org-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.org-stat-card {
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.org-stat-label {
+  font-size: 0.75rem;
+  color: var(--org-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.org-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--org-text);
+}
+
+.org-stat-value.highlight {
+  color: var(--org-accent);
+}
+
+/* === Total Brut === */
+.org-total-bar {
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.org-total-label {
+  font-size: 0.875rem;
+  color: var(--org-text-secondary);
+}
+
+.org-total-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--org-accent);
+}
+
+/* === Graphiques Container === */
+.org-chart-card {
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.org-chart-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--org-text);
+  margin-bottom: 16px;
+}
+
+.org-chart-container {
+  height: 200px;
+  position: relative;
+}
+
+/* === Billet Stats Liste === */
+.org-tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.org-tier-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--org-border);
+}
+
+.org-tier-item:last-child {
+  border-bottom: none;
+}
+
+.org-tier-name {
+  font-size: 0.875rem;
+  color: var(--org-text);
+}
+
+.org-tier-stats {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.org-tier-stats .sold {
+  color: var(--org-accent);
+}
+
+.org-tier-stats .total {
+  color: var(--org-text-muted);
+}
+
+/* === Donut Chart === */
+.org-donut-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.org-donut {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.org-donut-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--org-text);
+}
+
+/* === Formulaire Modification === */
+.org-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 24px;
+}
+
+.org-form-section {
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.org-form-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--org-text);
+  margin-bottom: 20px;
+}
+
+.org-input-group {
+  margin-bottom: 16px;
+}
+
+.org-input-group label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--org-text-secondary);
+  margin-bottom: 6px;
+}
+
+.org-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--org-bg);
+  border: 1px solid var(--org-border);
+  border-radius: 8px;
+  color: var(--org-text);
+  font-size: 0.875rem;
+  transition: border-color 0.2s ease;
+}
+
+.org-input:focus {
+  outline: none;
+  border-color: var(--org-accent);
+  box-shadow: 0 0 0 3px var(--org-accent-dim);
+}
+
+.org-input::placeholder {
+  color: var(--org-text-muted);
+}
+
+textarea.org-input {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.org-input-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* === Actions Rapides === */
+.org-quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.org-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+.org-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.org-toggle-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--org-success);
+}
+
+.org-toggle-icon.off {
+  background: var(--org-text-muted);
+}
+
+.org-toggle-text {
+  font-size: 0.875rem;
+  color: var(--org-text);
+}
+
+.org-toggle-desc {
+  font-size: 0.75rem;
+  color: var(--org-text-muted);
+  margin-top: 2px;
+}
+
+/* Toggle Switch */
+.org-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+}
+
+.org-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.org-switch-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--org-border);
+  border-radius: 24px;
+  transition: 0.3s;
+}
+
+.org-switch-slider::before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+.org-switch input:checked + .org-switch-slider {
+  background: var(--org-accent);
+}
+
+.org-switch input:checked + .org-switch-slider::before {
+  transform: translateX(20px);
+}
+
+/* === Liste Billets (Modification) === */
+.org-tickets-list {
+  margin-top: 20px;
+}
+
+.org-tickets-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.org-tickets-subtitle {
+  font-size: 0.75rem;
+  color: var(--org-text-muted);
+}
+
+.org-ticket-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--org-bg);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.org-ticket-name {
+  font-size: 0.875rem;
+  color: var(--org-accent);
+}
+
+.org-ticket-price {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--org-text);
+}
+
+/* === Tableau Participants === */
+.org-table-container {
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.org-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.org-table th {
+  text-align: left;
+  padding: 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--org-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--org-bg-secondary);
+  border-bottom: 1px solid var(--org-border);
+}
+
+.org-table td {
+  padding: 16px;
+  font-size: 0.875rem;
+  color: var(--org-text);
+  border-bottom: 1px solid var(--org-border);
+}
+
+.org-table tr:last-child td {
+  border-bottom: none;
+}
+
+.org-table tr:hover {
+  background: var(--org-bg-hover);
+}
+
+.org-table-name {
+  font-weight: 600;
+  color: var(--org-accent);
+}
+
+.org-table-email {
+  font-size: 0.75rem;
+  color: var(--org-text-muted);
+}
+
+/* Badges Statut */
+.org-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.org-badge-success {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--org-success);
+}
+
+.org-badge-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--org-warning);
+}
+
+.org-badge-error {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--org-error);
+}
+
+.org-badge-neutral {
+  background: rgba(161, 161, 170, 0.15);
+  color: var(--org-text-secondary);
+}
+
+/* === Staff Section === */
+.org-staff-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--org-text-muted);
+}
+
+/* === Ajout Manuel === */
+.org-manual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.org-manual-tickets {
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.org-manual-ticket {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  margin-bottom: 4px;
+}
+
+.org-manual-ticket:hover {
+  background: var(--org-bg-hover);
+}
+
+.org-manual-ticket.selected {
+  background: var(--org-accent-dim);
+  border: 1px solid var(--org-accent);
+}
+
+.org-manual-ticket.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.org-manual-ticket-name {
+  font-size: 0.875rem;
+  color: var(--org-accent);
+}
+
+.org-manual-ticket-status {
+  font-size: 0.75rem;
+  color: var(--org-text-muted);
+}
+
+.org-manual-ticket-price {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--org-text);
+}
+
+.org-manual-form {
+  background: var(--org-bg-card);
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+/* === Boutons === */
+.org-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.org-btn-primary {
+  background: var(--org-accent);
+  color: white;
+}
+
+.org-btn-primary:hover {
+  background: var(--org-accent-bright);
+  box-shadow: 0 0 20px var(--org-accent-glow);
+}
+
+.org-btn-secondary {
+  background: transparent;
+  border: 1px solid var(--org-border);
+  color: var(--org-text);
+}
+
+.org-btn-secondary:hover {
+  border-color: var(--org-accent);
+  color: var(--org-accent);
+}
+
+.org-btn-sm {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+}
+
+.org-btn-full {
+  width: 100%;
+}
+
+/* === Empty State === */
+.org-empty {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.org-empty-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+}
+
+.org-empty-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--org-text);
+  margin-bottom: 8px;
+}
+
+.org-empty-text {
+  font-size: 0.875rem;
+  color: var(--org-text-muted);
+  margin-bottom: 20px;
+}
+
+/* === Loading === */
+.org-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.org-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--org-border);
+  border-top-color: var(--org-accent);
+  border-radius: 50%;
+  animation: org-spin 0.8s linear infinite;
+}
+
+@keyframes org-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* === Responsive === */
+@media (max-width: 1024px) {
+  .org-form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .org-manual-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .org-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .org-sidebar {
+    width: 60px;
+  }
+  
+  .org-sidebar.expanded {
+    width: 200px;
+  }
+  
+  .org-main {
+    margin-left: 60px;
+  }
+  
+  .org-sidebar.expanded ~ .org-main {
+    margin-left: 200px;
+  }
+  
+  .org-header {
+    padding: 0 16px;
+  }
+  
+  .org-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .org-tab {
+    padding: 16px 12px;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+  
+  .org-content {
+    padding: 16px;
+  }
+}
+
+/* === Scrollbar Custom === */
+.org-panel ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.org-panel ::-webkit-scrollbar-track {
+  background: var(--org-bg);
+}
+
+.org-panel ::-webkit-scrollbar-thumb {
+  background: var(--org-border);
+  border-radius: 3px;
+}
+
+.org-panel ::-webkit-scrollbar-thumb:hover {
+  background: var(--org-text-muted);
+}

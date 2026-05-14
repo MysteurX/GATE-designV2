@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<title>SA — Logs &amp; Audit</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:#06060a;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 0% 0%,rgba(99,91,255,.08),transparent 60%),
+             radial-gradient(ellipse 60% 40% at 100% 100%,rgba(168,85,247,.06),transparent 60%);}
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.rail{width:72px;background:rgba(0,0,0,.60);backdrop-filter:blur(24px);border-right:.5px solid rgba(255,255,255,.06);
+  display:flex;flex-direction:column;align-items:center;padding:20px 0;position:fixed;left:0;top:0;bottom:0;z-index:50;gap:6px;}
+.rail-logo{font-size:20px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#a855f7,#ec4899);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;}
+.rail-badge{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#f87171;
+  background:rgba(239,68,68,.14);border:.5px solid rgba(239,68,68,.30);padding:2px 5px;border-radius:4px;margin-bottom:10px;}
+.rib{width:48px;height:48px;border-radius:14px;background:transparent;border:none;color:#71717a;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;position:relative;}
+.rib i{width:22px;height:22px;}
+.rib:hover{color:#fff;background:rgba(255,255,255,.04);}
+.rib.active{color:#a855f7;background:rgba(168,85,247,.14);}
+.rib.active::before{content:'';position:absolute;left:-12px;top:10px;bottom:10px;width:3px;background:#a855f7;border-radius:0 3px 3px 0;}
+.rail-foot{margin-top:auto;}
+.rail-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ef4444,#f97316);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.sa-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;
+  background:rgba(239,68,68,.12);border:.5px solid rgba(239,68,68,.28);font-size:11px;font-weight:600;color:#f87171;}
+.sa-pill i{width:10px;height:10px;}
+.main{margin-left:72px;flex:1;padding-bottom:80px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 40px 0;}
+.crumb{font-size:12px;color:#a1a1aa;letter-spacing:.05em;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:8px;}
+.crumb a{color:#a1a1aa;text-decoration:none;}
+.crumb svg{width:12px;height:12px;opacity:.5;}
+.topbtns{display:flex;gap:8px;align-items:center;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;
+  font-size:13px;font-weight:600;border-radius:11px;border:none;cursor:pointer;font-family:inherit;transition:.15s;}
+.btn i{width:13px;height:13px;}
+.btn-secondary{background:rgba(255,255,255,.06);color:#fff;border:.5px solid rgba(255,255,255,.10);}
+.pgheader{padding:18px 40px 28px;}
+.pgttl{font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1;margin:0;}
+.pgsub{color:#a1a1aa;font-size:15px;margin-top:8px;}
+.content{padding:0 40px;}
+.grid{display:grid;gap:18px;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.stat{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:16px;padding:18px 20px;}
+.stat .lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;}
+.stat .val{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-top:6px;}
+.stat .delta{margin-top:5px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:3px;}
+.delta-up{color:#22c55e;} .delta-dn{color:#f87171;} .delta-neu{color:#a1a1aa;}
+.delta-up i,.delta-dn i,.delta-neu i{width:10px;height:10px;}
+.search{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);
+  border:.5px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 14px;flex:1;max-width:360px;}
+.search i{width:15px;height:15px;color:#52525b;}
+.search input{background:transparent;border:none;outline:none;color:#fff;font-size:13px;font-family:inherit;flex:1;}
+.pill{padding:7px 12px;font-size:12px;font-weight:600;border-radius:9999px;background:rgba(255,255,255,.04);
+  color:#a1a1aa;cursor:pointer;border:.5px solid transparent;font-family:inherit;}
+.pill.active{background:rgba(168,85,247,.16);color:#a855f7;border-color:rgba(168,85,247,.30);}
+.pill.red-a{background:rgba(239,68,68,.14);color:#f87171;border-color:rgba(239,68,68,.28);}
+.tbl{background:rgba(255,255,255,.02);border:.5px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;}
+.tbl-th{display:grid;grid-template-columns:18px 110px 160px 1fr 100px 80px;gap:14px;
+  padding:12px 18px;background:rgba(255,255,255,.015);border-bottom:.5px solid rgba(255,255,255,.05);
+  font-size:10px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
+.log-row{display:grid;grid-template-columns:18px 110px 160px 1fr 100px 80px;gap:14px;align-items:center;
+  padding:12px 18px;border-bottom:.5px solid rgba(255,255,255,.03);transition:.10s;cursor:pointer;}
+.log-row:hover{background:rgba(255,255,255,.02);}
+.log-row:last-child{border-bottom:none;}
+.sev{width:8px;height:8px;border-radius:50%;}
+.sev-err{background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.5);}
+.sev-warn{background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,.5);}
+.sev-info{background:#3b82f6;box-shadow:0 0 6px rgba(59,130,246,.5);}
+.sev-ok{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.5);}
+.ts{font-family:'JetBrains Mono',monospace;font-size:11px;color:#52525b;}
+.actor-nm{font-size:12px;font-weight:600;}
+.actor-type{font-size:10px;color:#a1a1aa;}
+.action-nm{font-size:13px;font-weight:600;letter-spacing:-.01em;}
+.action-sub{font-size:11px;color:#a1a1aa;margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.http{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;}
+.http-ok{color:#22c55e;} .http-err{color:#f87171;} .http-warn{color:#f59e0b;}
+.lat{font-family:'JetBrains Mono',monospace;font-size:11px;color:#a1a1aa;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-logo">G</div>
+    <div class="rail-badge">SA</div>
+    <button class="rib"><i data-lucide="layout-dashboard"></i></button>
+    <button class="rib"><i data-lucide="users"></i></button>
+    <button class="rib"><i data-lucide="building-2"></i></button>
+    <button class="rib"><i data-lucide="calendar"></i></button>
+    <button class="rib"><i data-lucide="banknote"></i></button>
+    <button class="rib active"><i data-lucide="shield-alert"></i></button>
+    <button class="rib"><i data-lucide="settings-2"></i></button>
+    <div class="rail-foot"><div class="rail-avatar">S</div></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">
+        <a href="#">Super admin</a><i data-lucide="chevron-right"></i><span style="color:#fff;">Logs &amp; Audit</span>
+      </div>
+      <div class="topbtns">
+        <span class="sa-pill"><i data-lucide="shield-check"></i> Super Admin</span>
+        <span style="font-size:11px;color:#a1a1aa;font-family:'JetBrains Mono',monospace;">22:47:03</span>
+        <button class="btn btn-secondary"><i data-lucide="download"></i> Export</button>
+        <button class="btn btn-secondary"><i data-lucide="refresh-cw"></i> Live</button>
+      </div>
+    </div>
+    <div class="pgheader">
+      <div class="pgttl">Logs &amp; Audit</div>
+      <div class="pgsub">Journal complet des actions sur la plateforme — erreurs API, actions admin, scans, paiements.</div>
+    </div>
+
+    <div class="content">
+      <div class="grid g4" style="margin-bottom:22px;">
+        <div class="stat"><div class="lbl">Requêtes / min</div><div class="val">2 840</div><div class="delta delta-up"><i data-lucide="activity"></i> live</div></div>
+        <div class="stat"><div class="lbl">Erreurs 5xx</div><div class="val">12</div><div class="delta delta-dn"><i data-lucide="trending-up"></i> +4 / 1h</div></div>
+        <div class="stat"><div class="lbl">Latence p95</div><div class="val">148 ms</div><div class="delta delta-neu">stable</div></div>
+        <div class="stat"><div class="lbl">Actions admin</div><div class="val">38</div><div class="delta delta-neu">ce soir</div></div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+        <div class="search"><i data-lucide="search"></i><input placeholder="Filtrer par action, user, IP…"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="pill active">Tout</button>
+          <button class="pill">API</button>
+          <button class="pill">Auth</button>
+          <button class="pill">Admin</button>
+          <button class="pill">Paiements</button>
+          <button class="pill red-a">Erreurs · 12</button>
+        </div>
+      </div>
+
+      <div class="tbl">
+        <div class="tbl-th"><span></span><span>Timestamp</span><span>Acteur</span><span>Action</span><span>Code</span><span>Latence</span></div>
+
+        <div class="log-row">
+          <div class="sev sev-err"></div>
+          <div class="ts">22:47:01</div>
+          <div><div class="actor-nm">Système</div><div class="actor-type">api</div></div>
+          <div><div class="action-nm">POST /webhooks/stripe — 500 Internal</div><div class="action-sub">evt_3PjK9a · timeout 30 s</div></div>
+          <div class="http http-err">500</div>
+          <div class="lat">14 220 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-ok"></div>
+          <div class="ts">22:46:58</div>
+          <div><div class="actor-nm">sasha@gmail.com</div><div class="actor-type">user</div></div>
+          <div><div class="action-nm">Achat billet — Halloween XXL x2</div><div class="action-sub">pi_3PjK9a · 36 €</div></div>
+          <div class="http http-ok">200</div>
+          <div class="lat">342 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-warn"></div>
+          <div class="ts">22:46:44</div>
+          <div><div class="actor-nm">admin@gate.fr</div><div class="actor-type">super-admin</div></div>
+          <div><div class="action-nm">Suspension compte utilisateur</div><div class="action-sub">usr_9x2 · fraude suspectée</div></div>
+          <div class="http http-ok">200</div>
+          <div class="lat">88 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-ok"></div>
+          <div class="ts">22:46:30</div>
+          <div><div class="actor-nm">Système</div><div class="actor-type">api</div></div>
+          <div><div class="action-nm">POST /webhooks/stripe — 200 OK</div><div class="action-sub">evt_3PjK8w · checkout.session.completed</div></div>
+          <div class="http http-ok">200</div>
+          <div class="lat">128 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-ok"></div>
+          <div class="ts">22:45:12</div>
+          <div><div class="actor-nm">scanner@mysterex.fr</div><div class="actor-type">scan</div></div>
+          <div><div class="action-nm">QR scanné — billet valide</div><div class="action-sub">GAT-7421-XX · Sasha L.</div></div>
+          <div class="http http-ok">200</div>
+          <div class="lat">42 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-err"></div>
+          <div class="ts">22:44:08</div>
+          <div><div class="actor-nm">Système</div><div class="actor-type">api</div></div>
+          <div><div class="action-nm">POST /webhooks/stripe — 500 ERR</div><div class="action-sub">evt_3PjK7v · retry 2/5</div></div>
+          <div class="http http-err">500</div>
+          <div class="lat">30 004 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-ok"></div>
+          <div class="ts">22:43:55</div>
+          <div><div class="actor-nm">maxime@gate.fr</div><div class="actor-type">user</div></div>
+          <div><div class="action-nm">Inscription — nouvel utilisateur</div><div class="action-sub">usr_new_a9f</div></div>
+          <div class="http http-ok">201</div>
+          <div class="lat">188 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-warn"></div>
+          <div class="ts">22:42:17</div>
+          <div><div class="actor-nm">admin@gate.fr</div><div class="actor-type">super-admin</div></div>
+          <div><div class="action-nm">KYC organisateur refusé</div><div class="action-sub">NewOrg Events · docs insuffisants</div></div>
+          <div class="http http-ok">200</div>
+          <div class="lat">95 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-ok"></div>
+          <div class="ts">22:41:03</div>
+          <div><div class="actor-nm">contact@sunsetprods.com</div><div class="actor-type">org</div></div>
+          <div><div class="action-nm">Événement mis en ligne</div><div class="action-sub">Élektro Sunset 2026 · 2 400 places</div></div>
+          <div class="http http-ok">200</div>
+          <div class="lat">412 ms</div>
+        </div>
+        <div class="log-row">
+          <div class="sev sev-ok"></div>
+          <div class="ts">22:40:22</div>
+          <div><div class="actor-nm">Système</div><div class="actor-type">api</div></div>
+          <div><div class="action-nm">Virement Stripe déclenché</div><div class="action-sub">Mystère X · 4 200 € · acct_1MZQ</div></div>
+          <div class="http http-ok">200</div>
+          <div class="lat">1 240 ms</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>

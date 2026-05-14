@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<title>GATE — Équipe</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:#06060a;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 0% 0%,rgba(168,85,247,.10),transparent 60%),
+             radial-gradient(ellipse 60% 40% at 100% 100%,rgba(236,72,153,.08),transparent 60%);}
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.rail{width:72px;background:rgba(0,0,0,.55);backdrop-filter:blur(24px);border-right:.5px solid rgba(255,255,255,.06);
+  display:flex;flex-direction:column;align-items:center;padding:20px 0;position:fixed;left:0;top:0;bottom:0;z-index:50;gap:6px;}
+.rail-logo{font-size:22px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#a855f7,#ec4899);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:18px;}
+.rib{width:48px;height:48px;border-radius:14px;background:transparent;border:none;color:#71717a;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;position:relative;}
+.rib i{width:22px;height:22px;}
+.rib:hover{color:#fff;background:rgba(255,255,255,.04);}
+.rib.active{color:#a855f7;background:rgba(168,85,247,.14);}
+.rib.active::before{content:'';position:absolute;left:-12px;top:10px;bottom:10px;width:3px;background:#a855f7;border-radius:0 3px 3px 0;}
+.rail-foot{margin-top:auto;}
+.rail-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.main{margin-left:72px;flex:1;padding-bottom:80px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 40px 0;}
+.crumb{font-size:12px;color:#a1a1aa;letter-spacing:.05em;text-transform:uppercase;font-weight:600;}
+.topbtns{display:flex;gap:8px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;
+  font-size:13px;font-weight:600;border-radius:11px;border:none;cursor:pointer;font-family:inherit;transition:.15s;}
+.btn i{width:13px;height:13px;}
+.btn-primary{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 4px 18px rgba(168,85,247,.30);}
+.btn-secondary{background:rgba(255,255,255,.06);color:#fff;border:.5px solid rgba(255,255,255,.10);}
+.btn-ghost{background:transparent;color:#a1a1aa;border:.5px solid rgba(255,255,255,.10);}
+.btn-danger{background:rgba(239,68,68,.12);color:#f87171;border:.5px solid rgba(239,68,68,.22);}
+.pgheader{padding:18px 40px 28px;}
+.pgttl{font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1;margin:0;}
+.pgsub{color:#a1a1aa;font-size:15px;margin-top:8px;}
+.content{padding:0 40px;}
+.grid{display:grid;gap:18px;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g2{grid-template-columns:1fr 1fr;}
+.stat{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:16px;padding:18px 20px;}
+.stat .lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;}
+.stat .val{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-top:6px;}
+.stat .delta{margin-top:5px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:3px;color:#22c55e;}
+.card{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:20px;overflow:hidden;}
+.card-h{padding:18px 22px;border-bottom:.5px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.card-h h3{margin:0;font-size:16px;font-weight:700;}
+.card-b{padding:18px 22px;}
+.h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:28px 0 14px;}
+.member-card{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:18px;padding:18px 20px;
+  display:flex;align-items:center;gap:16px;transition:.12s;}
+.member-card:hover{border-color:rgba(168,85,247,.25);}
+.m-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;}
+.m-nm{font-size:15px;font-weight:700;letter-spacing:-.01em;}
+.m-role{font-size:12px;color:#a1a1aa;margin-top:3px;}
+.m-stat{font-size:12px;color:#a1a1aa;margin-top:6px;}
+.m-stat strong{color:#fff;font-weight:600;}
+.m-actions{display:flex;gap:6px;margin-left:auto;flex-shrink:0;}
+.role-chip{padding:4px 10px;border-radius:9999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.rc-admin{background:rgba(168,85,247,.15);color:#a855f7;}
+.rc-scan{background:rgba(34,197,94,.12);color:#22c55e;}
+.rc-view{background:rgba(255,255,255,.06);color:#a1a1aa;}
+.perm-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:.5px solid rgba(255,255,255,.04);font-size:13px;font-weight:500;}
+.perm-row:last-child{border-bottom:none;}
+.perm-row i{width:14px;height:14px;flex-shrink:0;}
+.invite-card{background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(236,72,153,.04));
+  border:.5px solid rgba(168,85,247,.18);border-radius:18px;padding:22px 24px;}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.field label{font-size:10px;font-weight:600;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;}
+.input,.select{background:rgba(0,0,0,.45);border:.5px solid rgba(255,255,255,.08);border-radius:10px;
+  padding:11px 14px;font-family:inherit;font-size:13px;color:#fff;outline:none;width:100%;}
+.input:focus,.select:focus{border-color:#a855f7;}
+.sw{position:relative;width:40px;height:22px;background:rgba(255,255,255,.10);border-radius:9999px;cursor:pointer;flex-shrink:0;}
+.sw::after{content:'';position:absolute;top:1.5px;left:1.5px;width:19px;height:19px;border-radius:50%;background:#fff;}
+.sw.on{background:linear-gradient(135deg,#a855f7,#ec4899);}
+.sw.on::after{transform:translateX(18px);}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-logo">G</div>
+    <button class="rib"><i data-lucide="layout-dashboard"></i></button>
+    <button class="rib"><i data-lucide="calendar"></i></button>
+    <button class="rib active"><i data-lucide="users"></i></button>
+    <button class="rib"><i data-lucide="banknote"></i></button>
+    <button class="rib"><i data-lucide="qr-code"></i></button>
+    <button class="rib"><i data-lucide="settings"></i></button>
+    <div class="rail-foot"><div class="rail-avatar">M</div></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">Équipe · Mystère X</div>
+      <div class="topbtns">
+        <button class="btn btn-primary"><i data-lucide="user-plus"></i> Inviter un membre</button>
+      </div>
+    </div>
+    <div class="pgheader">
+      <div class="pgttl">Équipe</div>
+      <div class="pgsub">Gère les membres — scanners à l'entrée, managers et co-admins. Chaque rôle donne des droits précis.</div>
+    </div>
+
+    <div class="content">
+      <div class="grid g4" style="margin-bottom:24px;">
+        <div class="stat"><div class="lbl">Membres</div><div class="val">6</div><div class="delta">3 rôles</div></div>
+        <div class="stat"><div class="lbl">Scans ce soir</div><div class="val">412</div><div class="delta"><i data-lucide="trending-up"></i> en cours</div></div>
+        <div class="stat"><div class="lbl">Actifs maintenant</div><div class="val">2</div><div class="delta"><i data-lucide="activity"></i> live</div></div>
+        <div class="stat"><div class="lbl">Invitations en attente</div><div class="val">1</div><div class="delta" style="color:#f59e0b;">expire dans 48 h</div></div>
+      </div>
+
+      <div class="grid g2">
+        <div>
+          <div class="h2" style="margin-top:0;">Membres actifs</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="member-card">
+              <div class="m-av" style="background:linear-gradient(135deg,#a855f7,#ec4899);">M</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;"><div class="m-nm">Mystère X</div><span class="role-chip rc-admin">Propriétaire</span></div>
+                <div class="m-role">Accès total</div>
+                <div class="m-stat">Ce soir : <strong>72 scans</strong></div>
+              </div>
+              <div class="m-actions">
+                <button class="btn btn-ghost" style="padding:7px 10px;"><i data-lucide="edit-3"></i></button>
+              </div>
+            </div>
+            <div class="member-card">
+              <div class="m-av" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">S</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;"><div class="m-nm">Sébastien L.</div><span class="role-chip rc-admin">Co-admin</span></div>
+                <div class="m-role">Accès total</div>
+                <div class="m-stat">Ce soir : <strong>36 scans</strong></div>
+              </div>
+              <div class="m-actions">
+                <button class="btn btn-ghost" style="padding:7px 10px;"><i data-lucide="edit-3"></i></button>
+                <button class="btn btn-danger" style="padding:7px 10px;"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+            <div class="member-card">
+              <div class="m-av" style="background:linear-gradient(135deg,#22c55e,#16a34a);">C</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;"><div class="m-nm">Carla D.</div><span class="role-chip rc-scan">Scanner</span></div>
+                <div class="m-role">Entrée seulement</div>
+                <div class="m-stat">Ce soir : <strong>188 scans</strong></div>
+              </div>
+              <div class="m-actions">
+                <button class="btn btn-ghost" style="padding:7px 10px;"><i data-lucide="edit-3"></i></button>
+                <button class="btn btn-danger" style="padding:7px 10px;"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+            <div class="member-card">
+              <div class="m-av" style="background:linear-gradient(135deg,#22c55e,#16a34a);">J</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;"><div class="m-nm">Jules R.</div><span class="role-chip rc-scan">Scanner</span></div>
+                <div class="m-role">Entrée seulement</div>
+                <div class="m-stat">Ce soir : <strong>116 scans</strong></div>
+              </div>
+              <div class="m-actions">
+                <button class="btn btn-ghost" style="padding:7px 10px;"><i data-lucide="edit-3"></i></button>
+                <button class="btn btn-danger" style="padding:7px 10px;"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+            <div class="member-card">
+              <div class="m-av" style="background:rgba(255,255,255,.08);">L</div>
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;"><div class="m-nm">Léa M.</div><span class="role-chip rc-view">Lectrice</span></div>
+                <div class="m-role">Stats uniquement</div>
+                <div class="m-stat">Ce soir : <strong>—</strong></div>
+              </div>
+              <div class="m-actions">
+                <button class="btn btn-ghost" style="padding:7px 10px;"><i data-lucide="edit-3"></i></button>
+                <button class="btn btn-danger" style="padding:7px 10px;"><i data-lucide="trash-2"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="h2" style="margin-top:0;">Permissions par rôle</div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-h"><h3>Admin</h3><span class="role-chip rc-admin">Admin</span></div>
+            <div class="card-b" style="padding:0 22px;">
+              <div class="perm-row"><i data-lucide="check-circle-2" style="color:#22c55e;"></i> Créer et modifier des événements</div>
+              <div class="perm-row"><i data-lucide="check-circle-2" style="color:#22c55e;"></i> Voir les stats et revenus</div>
+              <div class="perm-row"><i data-lucide="check-circle-2" style="color:#22c55e;"></i> Gérer l'équipe</div>
+              <div class="perm-row"><i data-lucide="check-circle-2" style="color:#22c55e;"></i> Scanner les billets</div>
+              <div class="perm-row"><i data-lucide="x-circle" style="color:#52525b;"></i> Déclencher des virements</div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-h"><h3>Scanner</h3><span class="role-chip rc-scan">Scanner</span></div>
+            <div class="card-b" style="padding:0 22px;">
+              <div class="perm-row"><i data-lucide="check-circle-2" style="color:#22c55e;"></i> Scanner les billets à l'entrée</div>
+              <div class="perm-row"><i data-lucide="check-circle-2" style="color:#22c55e;"></i> Voir la liste des billets</div>
+              <div class="perm-row"><i data-lucide="x-circle" style="color:#52525b;"></i> Accès aux stats financières</div>
+              <div class="perm-row"><i data-lucide="x-circle" style="color:#52525b;"></i> Modifier des événements</div>
+            </div>
+          </div>
+
+          <div class="invite-card">
+            <div style="font-size:16px;font-weight:700;margin-bottom:4px;">Inviter un membre</div>
+            <div style="font-size:13px;color:#a1a1aa;margin-bottom:16px;">Lien valable 48 h. Il lui suffit de créer un compte GATE.</div>
+            <div class="field"><label>Email</label><input class="input" placeholder="scanner@exemple.fr"></div>
+            <div class="field"><label>Rôle</label>
+              <select class="select">
+                <option>Scanner (entrée seulement)</option>
+                <option>Admin (accès total)</option>
+                <option>Lecteur (stats uniquement)</option>
+              </select>
+            </div>
+            <div class="field"><label>Événement associé</label>
+              <select class="select">
+                <option>Tous mes événements</option>
+                <option>Halloween XXL seulement</option>
+                <option>Élektro Sunset seulement</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%;"><i data-lucide="send"></i> Envoyer l'invitation</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>

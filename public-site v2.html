@@ -1,0 +1,200 @@
+# Handoff GATE — refonte UI v2 (Claude Code)
+
+## Overview
+
+Refonte du langage visuel de **GATE** (plateforme de billetterie événementielle) :
+typographie XL, fond noir pur, gradient violet→rose réservé aux covers,
+tab bar + mini-player flottants en glass, cellules iOS-style.
+
+Deux surfaces couvertes :
+- **App attendee mobile** — 4 écrans (Accueil / Découvrir / Mes billets / Compte).
+- **Console organisateur web** — dashboard avec rail latéral, hero événement, listes d'activité.
+
+## About the Design Files
+
+Les fichiers livrés dans ce bundle sont des **références de design écrites en HTML/CSS pur**.
+Ce sont des prototypes visuels, **pas du code de production à recopier tel quel**.
+
+Ta mission : **recréer ces designs dans la stack existante de GATE-V17**
+(HTML statique + CSS modulaire + JS vanilla, hébergé sur Hostinger), en réutilisant
+les patterns CSS déjà en place (`assets/css/style.css`, `assets/css/gate2026.css`,
+`assets/css/admin-panel.css`, `assets/js/app.js`).
+
+Concrètement :
+1. Étends `gate2026.css` avec les nouveaux tokens (voir § *Design Tokens*).
+2. Refais le markup des écrans concernés (`index.html`, `event.html`,
+   `admin/index.html`, etc.) en suivant les structures du § *Screens*.
+3. Garde les classes BEM-ish actuelles quand possible, ajoute les nouvelles
+   sous le préfixe `.g2-` (déjà utilisé dans le repo).
+
+## Fidelity
+
+**High-fidelity.** Couleurs, typo, espacements, radii, ombres et copy sont finaux.
+Reproduis pixel-près, en utilisant les variables CSS du § *Design Tokens*.
+
+## Screens / Views
+
+### 1. App attendee — Accueil
+- **But** : faire revenir l'utilisateur, lui montrer l'événement à venir + découvrir.
+- **Layout** : scroll vertical, fond `#000`. Header titre 34px/800 + avatar 36px à droite.
+  Sections empilées : carrousel "Pour toi" (cards 320×420), mosaïque catégories (tiles 175×175),
+  "Récemment vus" (tiles 175×175).
+- **Mini-player** flottant glass à 84px du bas, au-dessus de la tab bar.
+- **Tab bar** pilule glass 60px, 4 onglets (Accueil, Découvrir, Mes billets, Compte).
+  Onglet actif : violet `#a855f7` + halo `rgba(168,85,247,.18)`.
+
+### 2. App attendee — Découvrir
+- **But** : recherche + parcours par catégorie.
+- Header titre 34px/800. Search bar pleine largeur `rgba(255,255,255,.08)`, radius 12px.
+- Pills filtre ville (active = fond violet `#a855f7`).
+- Grille catégories 2 col, tiles 130px, gradients saturés (cf. §Design Tokens "Tile gradients").
+- Liste "À l'affiche" : thumb 54×54 radius 8, titre 15px/600, sub 13px/400 `#a1a1aa`.
+
+### 3. App attendee — Mes billets
+- **But** : afficher les billets à venir avec QR scannable.
+- Pills d'onglets (À venir / Passés / Revente).
+- **TicketCard** : cover 180px, body padding 14×16 (titre 18px/700 + meta), foot avec
+  QR box blanc 46×46 + libellé tier + badge état (`Valide` vert, `Utilisé` gris).
+
+### 4. App attendee — Compte
+- Cellules iOS-style groupées dans des cards `rgba(255,255,255,.05)` radius 14.
+- Profile card : avatar 54px gradient, nom 18px/700, meta 13px `#a1a1aa`.
+- Action grid 3 col (Mes billets / Revendre / Inviter), icônes Lucide violet.
+- "Se déconnecter" en pleine largeur, fond `rgba(168,85,247,.10)`, texte violet.
+
+### 5. Admin organisateur — Dashboard
+- **Layout** : rail gauche fixe 72px (logo G + 6 icônes + avatar bas) ; main `margin-left:72px`.
+- **Topbar** : crumb 12px caps + search/bell icon-buttons + CTA primaire gradient violet→rose.
+- **Page title** : 48px/800 letter-spacing -.025em.
+- **Stats grid** 4 col : card padding 20×22, val 36px/800.
+- **Hero event** : grid 280px + 1fr, cover carrée gradient + meta + barre progression
+  (gradient violet→rose) + actions (Scanner, Rapport, Partager).
+- **Cards événements** 3 col : aspect 5/3 cover, badge état top-left.
+- **Activity list** : ligne 14px gap, thumb icon 48px tinté.
+- **Scanner card** : carré 84px violet pulsé + CTA "Activer caméra".
+
+## Interactions & Behavior
+
+- **Tab bar** : tap → swap d'écran (router déjà présent côté GATE, réutilise-le).
+- **Cards événement** : tap → `event.html?id={slug}`.
+- **TicketCard QR** : tap → modal plein écran QR généré (utilise `assets/js/app.js`
+  ou ajoute une lib `qrcode` côté CDN).
+- **Pills filtre** : sticky en haut de la liste pendant scroll.
+- **Hero progressbar** : animer la `width` de `0` à `78%` sur `.fill` (700ms ease-out).
+- **Stat delta** : couleur `#22c55e` si positive, `#f87171` si négative.
+- **Hover desktop** : icon-buttons → `background: rgba(255,255,255,.08)` ;
+  rail-btn → idem + texte blanc.
+
+## State Management
+
+L'app GATE existante utilise vanilla JS + `localStorage`. Pas de framework requis.
+
+État à prévoir :
+- `currentTab` (string : 'home' | 'discover' | 'tickets' | 'account').
+- `activeFilter` (ville sélectionnée).
+- `tickets` (array de billets fetched depuis l'API `/api/tickets`).
+- `featuredEvent` (objet, pour le mini-player + hero admin).
+- `stats` (objet, fetched depuis `/api/admin/stats`).
+
+## Design Tokens
+
+Ajoute dans `assets/css/gate2026.css` (ou nouveau `gate-v2.css`) :
+
+```css
+:root {
+  /* Surfaces */
+  --g2-bg: #000;
+  --g2-surface-1: rgba(255,255,255,.03);
+  --g2-surface-2: rgba(255,255,255,.05);
+  --g2-surface-3: rgba(255,255,255,.08);
+  --g2-glass: rgba(28,28,32,.85);
+  --g2-border: rgba(255,255,255,.08);
+  --g2-border-strong: rgba(255,255,255,.10);
+
+  /* Text */
+  --g2-text: #fff;
+  --g2-text-muted: #a1a1aa;
+  --g2-text-faint: #52525b;
+
+  /* Brand */
+  --g2-violet: #a855f7;
+  --g2-pink: #ec4899;
+  --g2-grad-brand: linear-gradient(135deg, #a855f7, #ec4899);
+
+  /* Semantic */
+  --g2-success: #22c55e;
+  --g2-warning: #f59e0b;
+  --g2-danger: #f87171;
+
+  /* Type */
+  --g2-font: 'Inter', -apple-system, sans-serif;
+  --g2-h1: 800 48px/1 var(--g2-font);   /* admin page title */
+  --g2-h2: 800 34px/1.05 var(--g2-font); /* mobile page title */
+  --g2-h3: 800 24px/1.1 var(--g2-font);
+  --g2-section-eyebrow: 600 11px/1 var(--g2-font); /* uppercase, .10em tracking */
+
+  /* Radii */
+  --g2-r-sm: 8px;
+  --g2-r-md: 12px;
+  --g2-r-lg: 14px;
+  --g2-r-xl: 18px;
+  --g2-r-2xl: 24px;
+  --g2-r-pill: 9999px;
+
+  /* Spacing (4-base) */
+  --g2-s-1: 4px;  --g2-s-2: 8px;  --g2-s-3: 12px;
+  --g2-s-4: 16px; --g2-s-5: 20px; --g2-s-6: 24px;
+  --g2-s-8: 32px; --g2-s-10: 40px;
+
+  /* Shadow */
+  --g2-glow-violet: 0 0 32px rgba(168,85,247,.30);
+  --g2-card: 0 30px 80px rgba(0,0,0,.6);
+}
+```
+
+**Tile gradients** (catégories) :
+```
+t1: linear-gradient(135deg, #7c3aed, #ec4899)   /* Soirées étudiantes */
+t2: linear-gradient(135deg, #0ea5e9, #22d3ee)   /* Clubs */
+t3: linear-gradient(135deg, #f59e0b, #ef4444)   /* Festivals */
+t4: linear-gradient(135deg, #22c55e, #10b981)   /* Concerts indé */
+t5: linear-gradient(135deg, #ec4899, #fb7185)   /* Afterwork */
+t6: linear-gradient(135deg, #1f2937, #0f172a)   /* Karaoké */
+t7: linear-gradient(135deg, #fde68a, #f97316)   /* Rooftop */
+t8: linear-gradient(135deg, #a78bfa, #60a5fa)   /* Boum BDE */
+```
+
+## Assets
+
+- **Inter** : déjà chargé via Google Fonts, weights 400/500/600/700/800/900.
+- **Lucide icons** : déjà inclus via `unpkg.com/lucide@latest`. Icônes utilisées :
+  `home, compass, ticket, user, search, calendar, clock, map-pin, qr-code,
+  bell, plus, layout-dashboard, users, bar-chart-3, settings, trending-up,
+  trending-down, share-2, camera, badge-check, repeat, gift, banknote, flame,
+  chevron-right`.
+- Pas d'images bitmap : les covers sont des **lettres XXL sur gradient** (placeholder
+  qui survit en attendant les vraies covers d'organisateurs).
+- **Pas de logo SVG fourni** : le wordmark "GATE" est rendu en typo gradient
+  (`linear-gradient(135deg, #a855f7, #ec4899)` + `-webkit-background-clip: text`).
+  Si tu as un SVG officiel, remplace.
+
+## Files dans ce bundle
+
+- `README.md` — ce document.
+- `colors_and_type.css` — variables CSS de référence.
+- `public-site v2.html` — les 4 écrans mobile dans des bezels iPhone.
+- `organizer-admin v2.html` — le dashboard admin.
+- `design-system-README.md` — le README complet du design system GATE
+  (history, tone, voice, copy guidelines en français).
+- `SKILL.md` — comment utiliser ce design system pour produire d'autres écrans.
+
+## Démarrage rapide pour Claude Code
+
+Dans ton repo GATE-V17, lance Claude Code et donne-lui ce prompt :
+
+> Lis `design_handoff_gate_v2/README.md` et `design_handoff_gate_v2/colors_and_type.css`.
+> Ouvre les deux `.html` du dossier dans un navigateur pour voir le rendu cible.
+> Ensuite, étends `assets/css/gate2026.css` avec les nouveaux tokens `--g2-*`,
+> puis refais `index.html` (page d'accueil mobile) en suivant la structure de
+> l'écran "Accueil" du fichier `public-site v2.html`. Garde le router et la logique
+> existants ; ne touche qu'au markup et au CSS.

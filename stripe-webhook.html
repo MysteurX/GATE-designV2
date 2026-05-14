@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="../../colors_and_type.css"><title>GATE — Créer un événement</title>
+<style>
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:#06060a;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(ellipse 80% 50% at 0% 0%,rgba(168,85,247,.10),transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 100%,rgba(236,72,153,.08),transparent 60%);}
+  ::selection{background:rgba(168,85,247,.35);}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;font-size:14px;font-weight:600;border-radius:12px;border:none;cursor:pointer;font-family:inherit;letter-spacing:-.01em;transition:.15s;}
+  .btn i{width:14px;height:14px;}
+  .btn-primary{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 6px 24px rgba(168,85,247,.30);}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 32px rgba(168,85,247,.40);}
+  .btn-secondary{background:rgba(255,255,255,.06);color:#fff;border:.5px solid rgba(255,255,255,.10);}
+  .btn-secondary:hover{background:rgba(255,255,255,.10);}
+  .btn-ghost{background:transparent;color:#a1a1aa;border:.5px solid rgba(255,255,255,.10);}
+  .iconbtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.08);color:#a1a1aa;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .iconbtn:hover{color:#fff;background:rgba(255,255,255,.10);}
+  .app{display:flex;min-height:100vh;position:relative;z-index:1;}
+  .rail{width:72px;background:rgba(0,0,0,.55);backdrop-filter:blur(24px);border-right:.5px solid rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;padding:20px 0;position:fixed;left:0;top:0;bottom:0;z-index:50;gap:6px;}
+  .rail-logo{font-size:22px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:18px;}
+  .rail-btn{width:48px;height:48px;border-radius:14px;background:transparent;border:none;color:#71717a;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .rail-btn i{width:22px;height:22px;}
+  .rail-btn.active{color:#a855f7;background:rgba(168,85,247,.14);}
+  .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;}
+  .rail-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  .main{margin-left:72px;flex:1;padding-bottom:120px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 40px 0;}
+  .crumb{font-size:12px;color:#a1a1aa;letter-spacing:.05em;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:8px;}
+  .crumb svg{width:12px;height:12px;opacity:.5;}
+  .topbtns{display:flex;gap:10px;align-items:center;}
+  .pgheader{padding:18px 40px 28px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;}
+  .pgttl{font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1;}
+  .pgsub{color:#a1a1aa;font-size:15px;margin-top:8px;max-width:560px;}
+  .save-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#22c55e;font-weight:600;}
+  .save-state .dot{width:6px;height:6px;border-radius:50%;background:#22c55e;}
+  /* Stepper */
+  .stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 40px 32px;}
+  .step{padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.06);cursor:pointer;transition:.15s;position:relative;overflow:hidden;}
+  .step.done{background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.20);}
+  .step.active{background:linear-gradient(135deg,rgba(168,85,247,.14),rgba(236,72,153,.06));border-color:rgba(168,85,247,.35);}
+  .step-n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);font-size:13px;font-weight:700;color:#a1a1aa;margin-bottom:10px;}
+  .step.done .step-n{background:#22c55e;color:#02110a;}
+  .step.active .step-n{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;}
+  .step .lbl{font-size:11px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+  .step .ttl{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-top:3px;}
+  .step.done .lbl{color:#22c55e;}
+  /* Content layout */
+  .content{padding:0 40px;display:grid;grid-template-columns:1fr 380px;gap:32px;align-items:start;}
+  .form{display:flex;flex-direction:column;gap:24px;}
+  .preview{position:sticky;top:24px;align-self:start;}
+  /* Card */
+  .card{background:rgba(255,255,255,.03);border:.5px solid rgba(255,255,255,.07);border-radius:20px;overflow:hidden;}
+  .card-h{padding:20px 24px 0;}
+  .card-h h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.015em;}
+  .card-h .sub{font-size:13px;color:#a1a1aa;margin-top:4px;}
+  .card-b{padding:20px 24px 24px;}
+  /* Field */
+  .field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{font-size:11px;font-weight:600;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between;}
+  .field label .hint{text-transform:none;letter-spacing:0;font-weight:500;color:#52525b;}
+  .input,.textarea,.select{background:rgba(0,0,0,.40);border:.5px solid rgba(255,255,255,.08);border-radius:12px;padding:13px 16px;font-family:inherit;font-size:14px;color:#fff;outline:none;transition:.15s;width:100%;}
+  .input:focus,.textarea:focus,.select:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.18);}
+  .input.lg{font-size:24px;font-weight:700;letter-spacing:-.02em;padding:18px 20px;}
+  .textarea{min-height:120px;resize:vertical;line-height:1.55;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  /* Cover uploader */
+  .cover-up{aspect-ratio:16/9;border-radius:18px;background:linear-gradient(135deg,#1a0533,#0d1117);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.12);}
+  .cover-up::before{content:'';position:absolute;inset:0;background:radial-gradient(circle 300px at 30% 30%,rgba(168,85,247,.20),transparent 70%);}
+  .cover-up .placeholder{position:relative;text-align:center;}
+  .cover-up .placeholder i{width:36px;height:36px;color:#a855f7;margin-bottom:10px;}
+  .cover-up .placeholder .ttl{font-size:16px;font-weight:600;letter-spacing:-.01em;}
+  .cover-up .placeholder .ds{font-size:12px;color:#a1a1aa;margin-top:4px;}
+  .cover-actions{display:flex;gap:8px;margin-top:12px;}
+  /* Category chips */
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .cat{padding:14px 12px;background:rgba(255,255,255,.04);border:.5px solid rgba(255,255,255,.08);border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:#a1a1aa;font-size:12px;font-weight:600;transition:.12s;}
+  .cat:hover{color:#fff;border-color:rgba(255,255,255,.16);}
+  .cat.selected{background:rgba(168,85,247,.14);border-color:#a855f7;color:#a855f7;}
+  .cat i{width:20px;height:20px;}
+  /* Toggle */
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:.5px solid rgba(255,255,255,.05);gap:14px;}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row .lbl{font-size:14px;font-weight:600;letter-spacing:-.01em;}
+  .toggle-row .desc{font-size:12px;color:#a1a1aa;margin-top:3px;line-height:1.4;}
+  .switch{position:relative;width:42px;height:24px;background:rgba(255,255,255,.10);border-radius:9999px;cursor:pointer;flex-shrink:0;transition:background .15s;}
+  .switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s;}
+  .switch.on{background:linear-gradient(135deg,#a855f7,#ec4899);}
+  .switch.on::after{transform:translateX(18px);}
+  /* Tickets table */
+  .tbl{display:flex;flex-direction:column;gap:10px;}
+  .tt{background:rgba(0,0,0,.30);border:.5px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;}
+  .tt-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .tt-nm{font-size:14px;font-weight:700;letter-spacing:-.01em;}
+  .tt-grid{display:grid;grid-template-columns:1fr 100px 100px 80px;gap:10px;}
+  .tt-grid .input{padding:8px 11px;font-size:13px;border-radius:9px;}
+  .tt-add{padding:14px;border-radius:14px;background:transparent;border:1px dashed rgba(255,255,255,.14);color:#a855f7;font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;}
+  /* Live preview */
+  .preview-mock{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:20px;overflow:hidden;}
+  .preview-mock .label{padding:12px 16px;font-size:11px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em;font-weight:600;border-bottom:.5px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;}
+  .preview-mock .label i{width:12px;height:12px;}
+  .pmcover{aspect-ratio:16/9;background:linear-gradient(135deg,#1a0533,#3a0a5e,#0d1117);position:relative;display:flex;align-items:center;justify-content:center;}
+  .pmcover::before{content:'H';font-size:140px;font-weight:900;color:rgba(255,255,255,.10);letter-spacing:-.04em;}
+  .pmcover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.85));}
+  .pmcover .pmttl{position:absolute;left:18px;right:18px;bottom:18px;z-index:2;}
+  .pmcover .pmttl .e{font-size:10px;color:rgba(255,255,255,.85);text-transform:uppercase;letter-spacing:.06em;font-weight:600;background:rgba(168,85,247,.30);backdrop-filter:blur(8px);padding:3px 8px;border-radius:9999px;display:inline-block;margin-bottom:8px;}
+  .pmcover .pmttl .t{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1;}
+  .pmbody{padding:14px 16px 18px;}
+  .pmrow{display:flex;align-items:center;gap:8px;font-size:12px;color:#a1a1aa;margin-bottom:6px;}
+  .pmrow i{width:12px;height:12px;color:#a855f7;}
+  .pmprice{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px;padding-top:14px;border-top:.5px solid rgba(255,255,255,.06);}
+  .pmprice .l{font-size:11px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+  .pmprice .v{font-size:22px;font-weight:800;letter-spacing:-.02em;}
+  .pmprice .v .s{font-size:14px;color:#a1a1aa;font-weight:600;}
+  /* Tips */
+  .tips{padding:16px 20px;background:rgba(168,85,247,.06);border:.5px solid rgba(168,85,247,.18);border-radius:16px;display:flex;gap:12px;}
+  .tips .ic{width:32px;height:32px;border-radius:9px;background:rgba(168,85,247,.18);color:#a855f7;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .tips .ic i{width:16px;height:16px;}
+  .tips .ttl{font-size:13px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px;}
+  .tips .ds{font-size:12px;color:#a1a1aa;line-height:1.5;}
+  /* Footer bar */
+  .footbar{position:fixed;left:72px;right:0;bottom:0;background:rgba(6,6,10,.85);backdrop-filter:blur(20px);border-top:.5px solid rgba(255,255,255,.08);padding:14px 40px;display:flex;justify-content:space-between;align-items:center;z-index:40;}
+  .footbar .l{display:flex;align-items:center;gap:14px;font-size:13px;color:#a1a1aa;}
+  .footbar .progress{width:160px;height:6px;background:rgba(255,255,255,.08);border-radius:9999px;overflow:hidden;}
+  .footbar .progress .fill{height:100%;width:75%;background:linear-gradient(90deg,#a855f7,#ec4899);border-radius:9999px;}
+  .footbar .r{display:flex;gap:10px;align-items:center;}
+</style>
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-logo">G</div>
+    <button class="rail-btn"><i data-lucide="layout-dashboard"></i></button>
+    <button class="rail-btn active"><i data-lucide="calendar"></i></button>
+    <button class="rail-btn"><i data-lucide="ticket"></i></button>
+    <button class="rail-btn"><i data-lucide="users"></i></button>
+    <button class="rail-btn"><i data-lucide="bar-chart-3"></i></button>
+    <button class="rail-btn"><i data-lucide="webhook"></i></button>
+    <div class="rail-foot">
+      <button class="rail-btn"><i data-lucide="settings"></i></button>
+      <div class="rail-avatar">M</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb"><a href="#" style="color:#a1a1aa;text-decoration:none;">Événements</a><i data-lucide="chevron-right"></i><span style="color:#fff;">Créer</span></div>
+      <div class="topbtns">
+        <span class="save-state"><span class="dot"></span> Brouillon enregistré · il y a 4 s</span>
+        <button class="btn btn-secondary"><i data-lucide="eye"></i> Aperçu public</button>
+      </div>
+    </div>
+
+    <div class="pgheader">
+      <div>
+        <div class="pgttl">Nouveau événement</div>
+        <div class="pgsub">Configure ton événement étape par étape. Tu peux sauvegarder en brouillon et reprendre quand tu veux.</div>
+      </div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="stepper">
+      <div class="step done"><div class="step-n"><i data-lucide="check" style="width:14px;height:14px;"></i></div><div class="lbl">Étape 1</div><div class="ttl">L'essentiel</div></div>
+      <div class="step active"><div class="step-n">2</div><div class="lbl">Étape 2</div><div class="ttl">Détails &amp; cover</div></div>
+      <div class="step"><div class="step-n">3</div><div class="lbl">Étape 3</div><div class="ttl">Billetterie</div></div>
+      <div class="step"><div class="step-n">4</div><div class="lbl">Étape 4</div><div class="ttl">Mise en ligne</div></div>
+    </div>
+
+    <div class="content">
+      <div class="form">
+
+        <div class="card">
+          <div class="card-h"><h3>L'essentiel</h3><div class="sub">Le nom et la date — c'est ce que les gens verront en premier.</div></div>
+          <div class="card-b">
+            <div class="field">
+              <label>Titre de l'événement <span class="hint">soigne-le, c'est ton hook</span></label>
+              <input class="input lg" value="Halloween XXL — Salle Wagram">
+            </div>
+            <div class="row3">
+              <div class="field"><label>Date</label><input class="input" type="date" value="2025-10-31"></div>
+              <div class="field"><label>Heure début</label><input class="input" type="time" value="22:00"></div>
+              <div class="field"><label>Heure fin</label><input class="input" type="time" value="05:00"></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label>Lieu</label><input class="input" value="Salle Wagram, Paris 17e"></div>
+              <div class="field"><label>Adresse complète</label><input class="input" value="39 av. de Wagram, 75017 Paris"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Cover &amp; visuels</h3><div class="sub">Format 16:9 conseillé · 1920×1080 minimum · JPG ou PNG &lt; 5 Mo.</div></div>
+          <div class="card-b">
+            <div class="cover-up">
+              <div class="placeholder"><i data-lucide="image-up"></i><div class="ttl">Glisse une image ici</div><div class="ds">ou clique pour parcourir tes fichiers</div></div>
+            </div>
+            <div class="cover-actions">
+              <button class="btn btn-secondary"><i data-lucide="upload"></i> Téléverser</button>
+              <button class="btn btn-ghost"><i data-lucide="palette"></i> Générer un visuel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Catégorie &amp; ambiance</h3><div class="sub">Sélectionne une catégorie principale (et jusqu'à 2 secondaires).</div></div>
+          <div class="card-b">
+            <div class="cat-grid">
+              <div class="cat selected"><i data-lucide="party-popper"></i>Soirée</div>
+              <div class="cat"><i data-lucide="music-2"></i>Concert</div>
+              <div class="cat"><i data-lucide="disc-3"></i>Club night</div>
+              <div class="cat"><i data-lucide="tent"></i>Festival</div>
+              <div class="cat"><i data-lucide="graduation-cap"></i>Étudiant</div>
+              <div class="cat"><i data-lucide="wine"></i>Afterwork</div>
+              <div class="cat"><i data-lucide="mic-vocal"></i>Karaoké</div>
+              <div class="cat"><i data-lucide="theater"></i>Spectacle</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Description</h3><div class="sub">Raconte. Markdown autorisé. Vise 150–400 mots.</div></div>
+          <div class="card-b">
+            <div class="field">
+              <label>Pitch court <span class="hint">apparaît dans les listes · max 120 caractères</span></label>
+              <input class="input" value="La nuit la plus folle d'octobre — costume obligatoire.">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Description complète</label>
+              <textarea class="textarea">La Salle Wagram se transforme pour une nuit en cathédrale Halloween : trois salles, deux scènes, lasers, brume, déco XXL et un line-up qui va te laisser sans voix.
+
+Costume obligatoire — les meilleurs sont récompensés à minuit.</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Billetterie</h3><div class="sub">Crée tes catégories de billets · ajoute des early-birds, VIP, codes promo.</div></div>
+          <div class="card-b">
+            <div class="tbl">
+              <div class="tt">
+                <div class="tt-h"><div class="tt-nm">🎟️ Standard</div><button class="iconbtn" style="width:32px;height:32px;"><i data-lucide="trash-2" style="width:14px;height:14px;color:#f87171;"></i></button></div>
+                <div class="tt-grid">
+                  <input class="input" value="Accès toutes les salles">
+                  <input class="input" value="15">
+                  <input class="input" value="380">
+                  <select class="select"><option>EUR</option></select>
+                </div>
+              </div>
+              <div class="tt">
+                <div class="tt-h"><div class="tt-nm">⚡ Early bird</div><button class="iconbtn" style="width:32px;height:32px;"><i data-lucide="trash-2" style="width:14px;height:14px;color:#f87171;"></i></button></div>
+                <div class="tt-grid">
+                  <input class="input" value="Tarif lancement · -20%">
+                  <input class="input" value="12">
+                  <input class="input" value="50">
+                  <select class="select"><option>EUR</option></select>
+                </div>
+              </div>
+              <div class="tt">
+                <div class="tt-h"><div class="tt-nm">⭐ VIP + boisson</div><button class="iconbtn" style="width:32px;height:32px;"><i data-lucide="trash-2" style="width:14px;height:14px;color:#f87171;"></i></button></div>
+                <div class="tt-grid">
+                  <input class="input" value="File rapide · 1 conso offerte">
+                  <input class="input" value="25">
+                  <input class="input" value="100">
+                  <select class="select"><option>EUR</option></select>
+                </div>
+              </div>
+              <button class="tt-add"><i data-lucide="plus" style="width:14px;height:14px;"></i> Ajouter une catégorie</button>
+            </div>
+
+            <div style="display:flex;gap:14px;margin-top:18px;">
+              <div class="field" style="flex:1;margin-bottom:0;">
+                <label>Frais Stripe</label>
+                <select class="select"><option>Pris en charge par l'acheteur (1,4% + 0,25 €)</option><option>Pris en charge par l'organisateur</option></select>
+              </div>
+              <div class="field" style="flex:1;margin-bottom:0;">
+                <label>Code promo</label>
+                <input class="input" placeholder="Aucun pour l'instant">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>Réglages avancés</h3></div>
+          <div class="card-b" style="padding:0 24px;">
+            <div class="toggle-row">
+              <div><div class="lbl">Événement 18+</div><div class="desc">Pièce d'identité demandée à l'entrée.</div></div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div><div class="lbl">Revente autorisée</div><div class="desc">Les acheteurs peuvent revendre via GATE (commission 5%).</div></div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div><div class="lbl">Visible publiquement</div><div class="desc">Décoche pour un événement sur invitation seulement.</div></div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <div><div class="lbl">Alerte FOMO automatique</div><div class="desc">"Plus que X places" affiché quand &lt; 15% restant.</div></div>
+              <div class="switch on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="preview">
+        <div class="preview-mock">
+          <div class="label"><span><i data-lucide="eye"></i> Aperçu en direct</span><span style="color:#22c55e;">●</span></div>
+          <div class="pmcover">
+            <div class="pmttl"><span class="e">Soirée · 31 oct</span><div class="t">Halloween XXL — Salle Wagram</div></div>
+          </div>
+          <div class="pmbody">
+            <div class="pmrow"><i data-lucide="calendar"></i> Sam 31 oct · 22:00 → 05:00</div>
+            <div class="pmrow"><i data-lucide="map-pin"></i> Salle Wagram · Paris 17e</div>
+            <div class="pmrow"><i data-lucide="users"></i> 530 places · 18+</div>
+            <div class="pmprice">
+              <div class="l">À partir de</div>
+              <div class="v">12 €<span class="s"> / pers.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tips" style="margin-top:18px;">
+          <div class="ic"><i data-lucide="lightbulb"></i></div>
+          <div><div class="ttl">Astuce GATE</div><div class="ds">Les événements avec une cover personnalisée et 3+ tarifs vendent <strong style="color:#a855f7;">2,4×</strong> plus vite que la moyenne.</div></div>
+        </div>
+
+        <div class="tips" style="margin-top:14px;background:rgba(34,197,94,.05);border-color:rgba(34,197,94,.18);">
+          <div class="ic" style="background:rgba(34,197,94,.18);color:#22c55e;"><i data-lucide="check-circle-2"></i></div>
+          <div><div class="ttl">Checklist</div><div class="ds">✓ Titre · ✓ Date · ✓ Lieu · ✓ Cover · ✓ Catégorie · ⌛ Description (124/150 mots) · ✓ 3 tarifs</div></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="footbar">
+  <div class="l">
+    <div class="progress"><div class="fill"></div></div>
+    <span>75 % · Étape 2/4</span>
+  </div>
+  <div class="r">
+    <button class="btn btn-ghost"><i data-lucide="save"></i> Enregistrer brouillon</button>
+    <button class="btn btn-secondary"><i data-lucide="arrow-left"></i> Précédent</button>
+    <button class="btn btn-primary">Continuer <i data-lucide="arrow-right"></i></button>
+  </div>
+</div>
+
+<script>if(window.lucide)lucide.createIcons();</script>
+</body></html>

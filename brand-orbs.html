@@ -1,0 +1,269 @@
+# GATE Design System
+
+GATE is a French event-ticketing platform — built for student parties, club nights,
+festivals, afterworks and concerts. The product is a three-sided marketplace:
+
+- **Attendees** browse, buy and re-sell tickets via a public site.
+- **Organizers** manage events, ticket tiers, scanning teams and payouts via
+  `/admin/`.
+- **Super admins** oversee the whole platform via `/admin/superadmin.html`.
+
+The current visual generation is internally codenamed **GATE 2026** (see
+`gate2026.css`) — an immersive dark theme with neon purple→pink accents,
+heavy use of glass / blur, and a noisy radial-gradient backdrop.
+
+## Sources
+
+- **Codebase:** [`MysteurX/GATE-V17`](https://github.com/MysteurX/GATE-V17)
+  on GitHub. The HTML pages (`auth.html`, `event.html`, `checkout.html`,
+  `admin/index.html`, …) are imported into this project under their original
+  paths. The two stylesheets that drive the look are
+  `assets/css/gate2026.css` (public site) and `assets/css/admin-panel.css`
+  (organizer back-office).
+- All UI copy is in **French**.
+- Iconography is **Lucide** (`<script src="https://unpkg.com/lucide@latest">`)
+  with hand-rolled inline SVGs (`stroke-width="2"`) where Lucide isn't loaded.
+- Type is **Inter** (400 → 900) with a single `Outfit` accent on the checkout
+  page.
+
+---
+
+## Index — what's in this folder
+
+| File / folder | What it is |
+|---|---|
+| `README.md` | This file. |
+| `SKILL.md` | Agent-invokable skill manifest (see "Using as a Claude Code skill" below). |
+| `colors_and_type.css` | Distilled tokens — drop in any prototype to inherit the GATE look. |
+| `preview/` | Small HTML cards that render in the **Design System** tab (swatches, type specimens, components, etc.). |
+| `assets/` | Live source CSS + JS lifted from the codebase (`gate2026.css`, `admin-panel.css`, `gate-animations.css`, `app.js`). Reference these — don't bulk-copy. |
+| `ui_kits/public-site/` | Hi-fi clickable recreation of the attendee-facing site (home → event → checkout). |
+| `ui_kits/organizer-admin/` | Hi-fi recreation of the organizer back-office (sidebar shell + key pages). |
+| `auth.html`, `event.html`, `checkout.html`, `index.html`, `admin/…` | Original pages from the GATE-V17 repo, kept verbatim as canonical reference. |
+
+There are **no logo or illustration files** in the repo. The GATE wordmark
+is rendered as gradient-filled text (see "Brand" preview cards). Event cover
+images are user-uploaded; when one is missing the app generates an SVG
+fallback (see `event.html` → `generateEventImageFallback`).
+
+---
+
+## Content fundamentals
+
+GATE writes in **French**. Tone is **young, direct, party-coded** — short
+sentences, generous use of the informal "tu", almost no marketing jargon.
+
+- **Person:** *tu / ton / tes* throughout (`ton@email.com`, `Ton prénom`,
+  *"Bienvenue sur GATE !"*). Never *vous* in the public flow. The organizer
+  admin shifts to neutral / nominal copy ("Vue d'ensemble", "Demander
+  virement") — no person at all rather than *vous*.
+- **Casing:** Sentence case for everything. Buttons are sentence case
+  ("Se connecter", "Créer mon compte", "Réserver maintenant", "Voir mes
+  billets"). Section titles are sentence case ("À propos", "Lieu",
+  "Organisateur", "Partager", "Billets"). Eyebrows / sidebar group titles are
+  ALL CAPS with `letter-spacing: 0.10em` ("MENU").
+- **Punctuation:** French spacing — non-breaking space before `:` `;` `?` `!`
+  ("Mot de passe oublié ?", "5 max par commande"). Currency is `€` *after* the
+  amount with a space ("12 €", "0,30 €"). Prices use a dot (`12.50 €`) in code
+  but a comma in marketing copy.
+- **Length:** Microcopy is *short*. Form labels are one or two words
+  ("Email", "Nom", "Quantité"). CTAs are 2–4 words. Empty states are one
+  sentence + one CTA ("Aucun événement / Créez votre premier événement pour
+  commencer / Créer un événement").
+- **Emoji:** **Avoided.** The codebase originally used emoji for category
+  badges (🎉 Soirée, 🍷 Afterwork) and was systematically replaced with Lucide
+  glyphs (`party-popper`, `wine`, `disc-3`, `tent`, `music`). Treat emoji as
+  legacy — do not introduce new ones. The one place an emoji-style flourish
+  remains is the success state checkmark, which is rendered as a gradient
+  circle + Lucide `check`.
+- **FOMO language is intentional:** when ≤ 5 tickets remain in a tier, copy
+  switches to *"Plus que 3 places !"* in `--neon-pink` / `#f59e0b` with a
+  flame icon and a pulsing animation. Don't over-use this — it triggers only
+  near sell-out.
+- **Trust copy:** payment flow always carries *"Paiement sécurisé par Stripe"*
+  with a `shield-check` icon. Service-fee rows always carry the explanatory
+  blurb *"Les frais de service couvrent la billetterie sécurisée, le QR code
+  et la protection acheteur."*
+
+**Voice cheat-sheet (lift verbatim):**
+
+> Bienvenue sur GATE !
+> Réserver maintenant
+> Plus que 3 places !
+> Billetterie fermée
+> Paiement sécurisé par Stripe
+> Aucun billet en revente pour le moment.
+
+---
+
+## Visual foundations
+
+### Surface / palette
+
+Pure black canvas, neon point-accents, almost no mid-greys. The page sits on
+`#030303` (`--bg-primary`) with two fixed full-screen layers stacked on top:
+
+1. `.bg-gradient-mesh` — three radial-gradient blobs (purple top-center, pink
+   bottom-right, blue bottom-left) at low opacity. Always present.
+2. `.bg-noise` — a 256×256 SVG fractal-noise texture at `opacity: 0.015`.
+   Always present.
+
+Cards and sheets are **not** drawn with a solid fill — they're translucent
+white over the dark canvas (`--bg-card: rgba(255,255,255,0.03)`,
+`--bg-glass: rgba(255,255,255,0.05)`) with a 1px white-alpha border
+(`--border-subtle: rgba(255,255,255,0.06)`) and `backdrop-filter: blur(16px)`
+when they sit over imagery. There are **no protection-gradient shelves** — we
+let the noise + mesh do the lifting.
+
+The accent palette is intentionally tight: **purple `#a855f7`** is primary,
+**pink `#ec4899`** is its partner, blue / cyan / green are reserved for
+states.
+
+### Gradients
+
+- `--gradient-primary` (135°, purple → pink) is the brand's single recognizable
+  motif. Used on: primary buttons, the GATE wordmark, success badges,
+  display-text fills, the 3px hairline above auth cards, sidebar logo.
+- `--gradient-secondary` (135°, blue → cyan) appears on a handful of
+  finance / info contexts.
+- We **don't** use multi-stop rainbow gradients or angular-conic gradients.
+  Two-stop diagonal only.
+
+### Type
+
+Inter on everything. Weights actually used: 400 / 500 / 600 / 700 / 800 / 900.
+Display sizes (`clamp(2.5rem, 8vw, 5rem)`) get the gradient text-fill;
+everything else stays white. Headings tighten to `letter-spacing: -0.02em`,
+display tightens to `-0.04em`. Body line-height is `1.6`. The checkout page
+uses **Outfit** for `h1/h3` only — treat as a one-off, not a system rule.
+
+### Spacing & layout
+
+8-pt scale (`--space-xs: 4` → `--space-3xl: 64`). Page max-width is `1200px`.
+Grids snap from `4 → 2 → 1` columns at 1024px and 640px. Sticky right-rail
+panels (`top: 100px`) are the canonical layout for "content + ticket buy box"
+on event pages.
+
+### Radii
+
+Generously rounded — `12 / 16 / 24 / 9999`. Buttons land at `12` (`--radius-md`).
+Cards / sheets / hero images at `16`–`24`. Pills and avatars at `9999`. **Never
+use 0 / 4px** radii — even the smallest chip is 8.
+
+### Borders & shadows
+
+Borders are always alpha-white, never a solid grey. Shadows are mostly
+**glow-shadows**, not soft drop-shadows: `--shadow-glow: 0 0 40px
+rgba(168,85,247,0.30)`. Plain dark drop-shadows exist (`--shadow-md`,
+`--shadow-lg`) and appear under modals, but in the layout body almost
+everything is lit, not lifted.
+
+### Motion
+
+- Default: `transition: 0.15s ease` (fast) for color/border, `0.30s ease`
+  (base) for transforms.
+- Hover on primary buttons: `translateY(-2px)` + glow grows.
+- Hover on cards: `translateY(-4px)` + border switches to `--border-accent`.
+- Press: no scale-down — relies on the lift coming back.
+- Spring (`cubic-bezier(0.34, 1.56, 0.64, 1)`) is reserved for **modal entry**
+  only.
+- Animate.css is loaded site-wide; the codebase calls `animate__fadeInUp`,
+  `animate__pulse animate__infinite` (live-FOMO ticket rows) and
+  `animate__faster`. Repeat *only* what the codebase repeats — no infinite
+  bounces on regular content.
+- Icons get `lucide.createIcons()` after every dynamic render — don't replace
+  them with emoji.
+
+### States
+
+| State | What changes |
+|---|---|
+| **Hover (button-primary)** | `translateY(-2px)`, glow shadow intensifies |
+| **Hover (card)** | `translateY(-4px)`, border → `--border-accent` |
+| **Hover (icon button)** | bg → `--neon-purple`, color → white, lift 1px |
+| **Active / pressed** | no shrink — let lift fall |
+| **Selected (ticket tier)** | border → `--neon-purple`, bg gets `rgba(168,85,247,0.10)` tint |
+| **Disabled / sold-out** | `opacity: 0.5`, `cursor: not-allowed` |
+| **Focus (input)** | border → `--neon-purple`, 3px purple glow ring `rgba(168,85,247,0.15)` |
+
+### Backgrounds & imagery
+
+- Event covers are **user-uploaded** — generally portrait club / festival
+  photography, contrasty, often warm-and-purple.
+- The hero recipe is: **same image twice** — once blurred + dimmed
+  (`blur(20px) brightness(0.4) scale(1.1)`) as the full-bleed background,
+  once at native resolution centered with `border-radius: 24` + `--shadow-lg`.
+  A bottom-fade gradient (`transparent → --bg-primary`) blends it into the
+  page.
+- Floating "orbs" — 400–500px circles with `filter: blur(150px)`, low opacity,
+  in `--neon-purple` / `--neon-pink`, gently `float`-animating — appear on
+  auth and other "empty" full-bleed pages. Don't use them on dense data
+  screens.
+- Event cover fallback: a dark vertical SVG gradient (4–5 preset color pairs)
+  with a single huge low-opacity initial in the center.
+
+### Cards
+
+`background: var(--bg-card)` + `border: 1px solid var(--border-subtle)` +
+`border-radius: var(--radius-lg/xl)` + (often) `padding: var(--space-xl)`.
+Hover: `border-color → var(--border-accent)` + `transform: translateY(-4px)`
++ `box-shadow: var(--shadow-glow)`.
+
+### Transparency / blur
+
+Used on **navbar (when scrolled)**, **modals**, **glass cards**, **event
+hero blur layer**. Always paired with `backdrop-filter: blur(16px–32px)` and
+a translucent fill — never a solid one.
+
+---
+
+## Iconography
+
+GATE uses **Lucide** as its icon system, loaded from CDN
+(`https://unpkg.com/lucide@latest`). Icons are referenced as
+`<i data-lucide="ticket" style="width:18px;height:18px;…"></i>` and hydrated
+by `lucide.createIcons()`. Whenever HTML is rendered dynamically, the code
+re-calls `createIcons()`.
+
+Where Lucide isn't available (or for icons inside very deep render loops),
+the codebase falls back to **inline `<svg>`** with `viewBox="0 0 24 24"`,
+`fill="none"`, `stroke="currentColor"`, `stroke-width="2"`. This is the same
+visual language as Lucide — so substituting either way is safe.
+
+The most-used icons (lift verbatim from the repo): `ticket`, `calendar`,
+`map-pin`, `clock`, `users`, `shield-check`, `lock`, `flame`, `x`, `x-circle`,
+`check`, `repeat`, `refresh-cw`, `wine`, `disc-3`, `tent`, `music`,
+`party-popper`, `bar-chart-3`, `dollar-sign`, `qr-code`, `lightbulb`,
+`file-text`, `download`, `video`, `bell`.
+
+There are **no PNG icons** in the codebase. There is **no custom icon font**.
+Emoji is treated as legacy — see Content Fundamentals.
+
+There are no logo image files. The wordmark is `<span>GATE</span>` styled
+with `--gradient-primary` text-fill in weight 800 / `letter-spacing: -0.03em`.
+The organizer admin sidebar uses the same wordmark next to a small purple
+"Organisateur" pill.
+
+---
+
+## Index — what's in this folder
+
+- `README.md` — this file.
+- `SKILL.md` — Agent Skills manifest (`gate-design`).
+- `colors_and_type.css` — base + semantic CSS vars (colors, type, spacing, radii, shadows). Import this in any new GATE artifact.
+- `fonts/` — Inter + Outfit @font-face fallbacks (Google Fonts mirrors).
+- `assets/` — copies of the small illustrative assets pulled out of the repo.
+- `preview/` — small swatch / specimen / token cards rendered in the Design System tab.
+- `ui_kits/public-site/` — attendee-facing UI kit (home → event → checkout → success). `index.html` is the clickable demo; JSX components are alongside.
+- `ui_kits/organizer-admin/` — organizer back-office UI kit (sidebar shell + Overview / Events / Finance / Scanner pages).
+- `source/` — verbatim copies of the most relevant files imported from `MysteurX/GATE-V17` (HTML pages + the two driving stylesheets) for cross-referencing.
+
+---
+
+## Using as a Claude Code skill
+
+`SKILL.md` makes this folder cross-compatible with Agent Skills. Drop the
+folder into `.claude/skills/` (or upload via the skill manager) and it
+becomes invokable as `gate-design`. From there an agent can read the README
+and reach for `colors_and_type.css`, the UI kits and the preview cards as
+references when generating new GATE-branded artifacts.

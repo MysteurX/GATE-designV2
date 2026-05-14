@@ -1,0 +1,21 @@
+---
+name: gate-design
+description: Use this skill to generate well-branded interfaces and assets for GATE (a French event-ticketing platform — student parties, club nights, festivals, afterworks, concerts), either for production or throwaway prototypes/mocks/etc. Contains essential design guidelines, colors, type, fonts, assets, and UI kit components for prototyping.
+user-invocable: true
+---
+
+Read the README.md file within this skill, and explore the other available files.
+
+If creating visual artifacts (slides, mocks, throwaway prototypes, etc), copy assets out and create static HTML files for the user to view. If working on production code, you can copy assets and read the rules here to become an expert in designing with this brand.
+
+If the user invokes this skill without any other guidance, ask them what they want to build or design, ask some questions, and act as an expert designer who outputs HTML artifacts _or_ production code, depending on the need.
+
+Highlights to internalise before drafting anything:
+- Voice is **French**, **tu**, sentence-case, with French spacing (` !`, ` ?`, `12 €`).
+- Canvas is pure black (#030303) with a fixed mesh-gradient + 0.015 fractal-noise overlay. Always include both.
+- Single accent gradient: `linear-gradient(135deg, #a855f7, #ec4899)` — apply to primary buttons, the GATE wordmark, success badges, and display-text fills only. Don't sprinkle it everywhere.
+- Cards are translucent white over the dark canvas (`rgba(255,255,255,0.03)`) with `rgba(255,255,255,0.06)` borders. Never solid grey.
+- Icons are **Lucide** at `stroke-width: 2`, loaded from CDN. No emoji.
+- Hover lift is `translateY(-2px to -4px)` plus a 40px purple glow. No press-shrink.
+- FOMO copy ("Plus que N places !") only fires when ≤ 5 tickets remain.
+- Ship colors and tokens from `colors_and_type.css`. Reference UI patterns from `ui_kits/public-site/` (attendee flow) and `ui_kits/organizer-admin/` (back-office). Reference small visual specimens from `preview/`.

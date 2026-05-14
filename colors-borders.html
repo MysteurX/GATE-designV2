@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATE — App attendee (v2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;background:#0b0b10;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(ellipse 60% 40% at 10% 10%, rgba(168,85,247,.10), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 90%, rgba(236,72,153,.08), transparent);}
+  .lab{position:relative;z-index:1;padding:32px;}
+  .lab h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;}
+  .lab p{color:#a1a1aa;margin:0 0 28px;font-size:14px;}
+  .stage{display:flex;gap:32px;flex-wrap:wrap;justify-content:center;padding-bottom:60px;}
+  .device{width:390px;height:844px;border-radius:54px;background:#000;padding:8px;box-shadow:0 0 0 2px #2a2a32, 0 30px 80px rgba(0,0,0,.6);position:relative;}
+  .screen{position:relative;width:100%;height:100%;border-radius:46px;overflow:hidden;background:#000;color:#fff;display:flex;flex-direction:column;}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:9999px;z-index:30;}
+  .statusbar{position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:18px 28px 0;font-size:15px;font-weight:600;}
+  .statusbar .right{display:flex;gap:6px;align-items:center;}
+  .statusbar .bars{display:flex;gap:2px;align-items:flex-end;}
+  .statusbar .bars i{width:3px;background:#fff;border-radius:1px;}
+  .statusbar .batt{width:25px;height:12px;border:1px solid rgba(255,255,255,.55);border-radius:3px;position:relative;padding:1.5px;}
+  .statusbar .batt::after{content:'';position:absolute;right:-3px;top:3px;width:2px;height:6px;background:rgba(255,255,255,.55);border-radius:0 1px 1px 0;}
+  .batt-fill{height:100%;width:80%;background:#22c55e;border-radius:1px;}
+  .body{flex:1;overflow:hidden;padding-top:14px;}
+  .scroll{height:100%;overflow-y:auto;padding-bottom:140px;}
+  .scroll::-webkit-scrollbar{display:none;}
+  .pgtitle{font-size:34px;font-weight:800;letter-spacing:-.02em;padding:14px 24px 4px;display:flex;justify-content:space-between;align-items:center;}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+  /* Section title */
+  .sec-eyebrow{padding:32px 24px 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.10em;color:#a1a1aa;}
+  .sec-title{padding:0 24px 14px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15;}
+  .sec-title.with-arrow{display:flex;align-items:center;gap:6px;}
+  .sec-title.with-arrow svg{width:18px;height:18px;opacity:.55;}
+  /* Hero card row (Pour vous) */
+  .hcards{display:flex;gap:14px;overflow-x:auto;padding:0 24px 4px;scroll-snap-type:x mandatory;}
+  .hcards::-webkit-scrollbar{display:none;}
+  .hcard{flex:0 0 320px;height:420px;border-radius:18px;overflow:hidden;position:relative;scroll-snap-align:start;}
+  .hcard .img{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+  .hcard .img span{font-size:140px;font-weight:900;color:rgba(255,255,255,.10);font-family:Inter;letter-spacing:-.04em;}
+  .hcard .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.85));}
+  .hcard .meta{position:absolute;left:18px;right:18px;bottom:18px;}
+  .hcard .eyebrow{font-size:11px;font-weight:600;color:#a1a1aa;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;}
+  .hcard .ttl{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15;}
+  .hcard .sub{font-size:13px;color:#a1a1aa;margin-top:4px;}
+  .hcard .e{display:inline-block;width:14px;height:14px;background:#52525b;border-radius:3px;color:#fff;font-size:9px;font-weight:700;text-align:center;line-height:14px;margin-left:6px;vertical-align:1px;}
+  /* Mosaic row */
+  .mosaic{display:flex;gap:14px;overflow-x:auto;padding:0 24px;}
+  .mosaic::-webkit-scrollbar{display:none;}
+  .mtile{flex:0 0 175px;height:175px;border-radius:14px;display:flex;align-items:flex-end;padding:14px;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:#fff;position:relative;overflow:hidden;}
+  .mtile.t1{background:linear-gradient(135deg,#7c3aed,#ec4899);}
+  .mtile.t2{background:linear-gradient(135deg,#0ea5e9,#22d3ee);}
+  .mtile.t3{background:linear-gradient(135deg,#f59e0b,#ef4444);}
+  .mtile.t4{background:linear-gradient(135deg,#22c55e,#10b981);color:#02110a;}
+  .mtile.t5{background:linear-gradient(135deg,#ec4899,#fb7185);color:#1a0510;}
+  .mtile.t6{background:linear-gradient(135deg,#1f2937,#0f172a);}
+  .mtile.t7{background:linear-gradient(135deg,#fde68a,#f97316);color:#1a0a00;}
+  .mtile.t8{background:linear-gradient(135deg,#a78bfa,#60a5fa);}
+  /* List */
+  .list{padding:0 24px;}
+  .lrow{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:.5px solid rgba(255,255,255,.10);}
+  .lrow:last-child{border-bottom:none;}
+  .lthumb{width:54px;height:54px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .lthumb span{font-size:24px;font-weight:800;color:rgba(255,255,255,.18);}
+  .lmain{flex:1;min-width:0;}
+  .ltitle{font-size:15px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:6px;}
+  .lsub{font-size:13px;color:#a1a1aa;margin-top:2px;}
+  .lmore{color:#a1a1aa;font-size:20px;letter-spacing:-2px;}
+  /* Pills filter */
+  .pills{display:flex;gap:8px;padding:0 24px 14px;overflow-x:auto;}
+  .pills::-webkit-scrollbar{display:none;}
+  .p{flex-shrink:0;padding:7px 14px;font-size:13px;font-weight:600;border-radius:9999px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;border:none;font-family:inherit;}
+  .p.active{background:#a855f7;}
+  /* Search */
+  .searchbar{margin:0 24px 16px;background:rgba(255,255,255,.08);border-radius:12px;padding:9px 14px;display:flex;align-items:center;gap:8px;color:#a1a1aa;font-size:15px;}
+  .searchbar i{width:16px;height:16px;}
+  /* Compte cells */
+  .grpcard{background:rgba(255,255,255,.05);border-radius:14px;margin:0 24px 16px;overflow:hidden;}
+  .grpcard .row{display:flex;align-items:center;gap:14px;padding:14px 16px;}
+  .grpcard .row + .row{border-top:.5px solid rgba(255,255,255,.10);}
+  .grpcard .row .label{flex:1;font-size:16px;font-weight:500;}
+  .grpcard .row .val{color:#a1a1aa;font-size:14px;}
+  .grpcard .row .chev{color:#52525b;font-size:18px;}
+  .grpcard.profile .row{padding:18px 16px;}
+  .pavatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#a855f7,#ec4899);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;}
+  .pname{font-size:18px;font-weight:700;letter-spacing:-.01em;}
+  .pmeta{font-size:13px;color:#a1a1aa;margin-top:2px;}
+  .actiongrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 24px 24px;}
+  .ac{background:rgba(255,255,255,.05);border-radius:14px;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#a855f7;font-size:11px;font-weight:600;text-align:center;}
+  .ac i{width:20px;height:20px;}
+  .danger{color:#a855f7;text-align:center;font-weight:600;font-size:14px;padding:14px;background:rgba(168,85,247,.10);margin:0 24px 16px;border-radius:14px;}
+  /* Ticket card */
+  .ticketcard{margin:0 24px 16px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.04);border:.5px solid rgba(255,255,255,.10);}
+  .ticketcard .tc-img{height:180px;display:flex;align-items:center;justify-content:center;font-size:88px;font-weight:900;color:rgba(255,255,255,.10);}
+  .ticketcard .tc-body{padding:14px 16px;}
+  .ticketcard h4{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;}
+  .ticketcard .tc-meta{font-size:13px;color:#a1a1aa;margin-top:6px;display:flex;gap:14px;flex-wrap:wrap;}
+  .ticketcard .tc-meta span{display:inline-flex;align-items:center;gap:4px;}
+  .ticketcard .tc-meta i{width:12px;height:12px;}
+  .ticketcard .tc-foot{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:rgba(255,255,255,.03);border-top:.5px solid rgba(255,255,255,.08);}
+  .qrbox{width:46px;height:46px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;color:#000;}
+  .qrbox i{width:24px;height:24px;}
+  .tc-state{padding:5px 10px;border-radius:9999px;font-size:11px;font-weight:600;background:rgba(34,197,94,.18);color:#22c55e;}
+  /* Now-playing / next event mini bar */
+  .nplay{position:absolute;left:14px;right:14px;bottom:84px;background:rgba(28,28,32,.85);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:.5px solid rgba(255,255,255,.06);border-radius:18px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:10px;z-index:50;}
+  .nplay .ar{width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,#1a0533,#0d1117);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:rgba(255,255,255,.20);}
+  .nplay .info{flex:1;min-width:0;}
+  .nplay .ev{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .nplay .ct{font-size:12px;color:#a1a1aa;margin-top:1px;}
+  .nplay .icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:transparent;border:none;cursor:pointer;}
+  .nplay .icon i{width:18px;height:18px;}
+  /* Tab bar */
+  .tabbar{position:absolute;left:14px;right:14px;bottom:18px;height:60px;background:rgba(28,28,32,.85);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border:.5px solid rgba(255,255,255,.06);border-radius:9999px;display:flex;align-items:center;justify-content:space-around;z-index:60;padding:0 12px;}
+  .tabbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:none;color:#a1a1aa;font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;padding:6px 4px;}
+  .tabbtn i{width:24px;height:24px;}
+  .tabbtn.active{color:#a855f7;}
+  .tabbtn.active.pillwrap{position:relative;}
+  .tabbtn.active::before{content:'';position:absolute;inset:4px -8px;background:rgba(168,85,247,.18);border-radius:9999px;z-index:-1;}
+  .home-ind{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;width:140px;height:5px;background:#fff;border-radius:9999px;opacity:.85;z-index:70;}
+  .label{margin-top:14px;text-align:center;color:#a1a1aa;font-size:13px;font-weight:500;}
+  .label code{font-family:ui-monospace,Menlo,monospace;color:#52525b;font-size:11px;display:block;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="lab">
+  <h1>GATE — application mobile</h1>
+  <p>Quatre écrans clés. Typo XL, accent <span style="color:#a855f7;">violet</span> conservé, gradient violet→rose réservé aux covers et tuiles éditoriales. Tab bar et mini-player en glass flottants.</p>
+  <div class="stage">
+
+    <!-- ============ ACCUEIL ============ -->
+    <div>
+      <div class="device"><div class="screen">
+        <div class="island"></div>
+        <div class="statusbar">
+          <span>00:13</span>
+          <div class="right">
+            <div class="bars" style="height:11px;"><i style="height:3px;"></i><i style="height:5px;"></i><i style="height:8px;"></i><i style="height:11px;"></i></div>
+            <span style="font-size:13px;font-weight:600;letter-spacing:-.01em;">5G</span>
+            <div class="batt"><div class="batt-fill"></div></div>
+          </div>
+        </div>
+        <div class="body"><div class="scroll">
+          <div class="pgtitle">Accueil <span class="avatar">M</span></div>
+
+          <div class="sec-eyebrow">Pour toi</div>
+          <div class="hcards">
+            <div class="hcard"><div class="img" style="background:linear-gradient(135deg,#1a0533,#0d1117);"><span>H</span></div><div class="shade"></div><div class="meta"><div class="eyebrow">Soirée · ce week-end</div><div class="ttl">Halloween XXL — Salle Wagram</div><div class="sub">Sam 31 oct · Paris<span class="e">18+</span></div></div></div>
+            <div class="hcard"><div class="img" style="background:linear-gradient(135deg,#1a0a2e,#030303);"><span>É</span></div><div class="shade"></div><div class="meta"><div class="eyebrow">Festival · 2 jours</div><div class="ttl">Élektro Sunset 2026</div><div class="sub">14–15 juin · Marseille</div></div></div>
+          </div>
+
+          <div class="sec-eyebrow">Découvre</div>
+          <div class="sec-title">Près de toi cette semaine.</div>
+          <div class="mosaic">
+            <div class="mtile t1">Soirées<br/>étudiantes</div>
+            <div class="mtile t2">Clubs<br/>house &amp; techno</div>
+            <div class="mtile t3">Festivals</div>
+            <div class="mtile t4">Concerts<br/>indé</div>
+          </div>
+
+          <div class="sec-eyebrow">Suite de ta dernière soirée</div>
+          <div class="sec-title with-arrow">Récemment vus <i data-lucide="chevron-right"></i></div>
+          <div class="mosaic">
+            <div class="mtile t5" style="font-size:14px;">Afterwork<br/>Rooftop</div>
+            <div class="mtile t6" style="font-size:14px;">Boum<br/>BDE</div>
+            <div class="mtile t7" style="font-size:14px;">Concert<br/>acoustique</div>
+            <div class="mtile t8" style="font-size:14px;">Club night</div>
+          </div>
+
+          <div style="height:24px;"></div>
+        </div></div>
+        <div class="nplay">
+          <div class="ar">H</div>
+          <div class="info"><div class="ev">Halloween XXL — Salle Wagram</div><div class="ct">Compte à rebours · J−12</div></div>
+          <button class="icon"><i data-lucide="ticket"></i></button>
+          <button class="icon"><i data-lucide="bell"></i></button>
+        </div>
+        <div class="tabbar">
+          <button class="tabbtn active"><i data-lucide="home"></i><span>Accueil</span></button>
+          <button class="tabbtn"><i data-lucide="compass"></i><span>Découvrir</span></button>
+          <button class="tabbtn"><i data-lucide="ticket"></i><span>Mes billets</span></button>
+          <button class="tabbtn"><i data-lucide="user"></i><span>Compte</span></button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+      <div class="label">Accueil<code>covers + récents + mini-player &laquo; prochaine soirée &raquo;</code></div>
+    </div>
+
+    <!-- ============ DÉCOUVRIR ============ -->
+    <div>
+      <div class="device"><div class="screen">
+        <div class="island"></div>
+        <div class="statusbar">
+          <span>00:13</span>
+          <div class="right">
+            <div class="bars" style="height:11px;"><i style="height:3px;"></i><i style="height:5px;"></i><i style="height:8px;"></i><i style="height:11px;"></i></div>
+            <span style="font-size:13px;font-weight:600;letter-spacing:-.01em;">5G</span>
+            <div class="batt"><div class="batt-fill"></div></div>
+          </div>
+        </div>
+        <div class="body"><div class="scroll">
+          <div class="pgtitle">Découvrir <span class="avatar">M</span></div>
+          <div class="searchbar"><i data-lucide="search"></i><span>Soirée, ville, organisateur…</span></div>
+          <div class="pills">
+            <button class="p active">Tout</button>
+            <button class="p">Paris</button>
+            <button class="p">Lyon</button>
+            <button class="p">Marseille</button>
+            <button class="p">Bordeaux</button>
+          </div>
+
+          <div class="sec-eyebrow">12 catégories</div>
+          <div class="sec-title">Trouve ton ambiance.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 24px;">
+            <div class="mtile t1" style="height:130px;">Soirée<br/>étudiante</div>
+            <div class="mtile t2" style="height:130px;">Club<br/>night</div>
+            <div class="mtile t3" style="height:130px;">Festival</div>
+            <div class="mtile t4" style="height:130px;">Concert</div>
+            <div class="mtile t5" style="height:130px;">Afterwork</div>
+            <div class="mtile t6" style="height:130px;">Karaoké</div>
+            <div class="mtile t7" style="height:130px;">Rooftop</div>
+            <div class="mtile t8" style="height:130px;">Boum<br/>BDE</div>
+          </div>
+
+          <div class="sec-eyebrow">Cette semaine</div>
+          <div class="sec-title with-arrow">À l'affiche <i data-lucide="chevron-right"></i></div>
+          <div class="list">
+            <div class="lrow"><div class="lthumb" style="background:linear-gradient(135deg,#1a0533,#0d1117);"><span>H</span></div><div class="lmain"><div class="ltitle">Halloween XXL <span style="background:#52525b;color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:3px;">18+</span></div><div class="lsub">Sam 31 oct · Paris · 15 €</div></div><div class="lmore">···</div></div>
+            <div class="lrow"><div class="lthumb" style="background:linear-gradient(135deg,#1a0a2e,#030303);"><span>É</span></div><div class="lmain"><div class="ltitle">Élektro Sunset 2026</div><div class="lsub">14 juin · Marseille · 32 €</div></div><div class="lmore">···</div></div>
+            <div class="lrow"><div class="lthumb" style="background:linear-gradient(135deg,#0a1628,#0d1117);"><span>N</span></div><div class="lmain"><div class="ltitle">Nuits Acoustiques</div><div class="lsub">06 mars · Lyon · 24 €</div></div><div class="lmore">···</div></div>
+            <div class="lrow"><div class="lthumb" style="background:linear-gradient(135deg,#0d1f2d,#030303);"><span>A</span></div><div class="lmain"><div class="ltitle">Afterwork Rooftop</div><div class="lsub">Jeu 21 mai · Bordeaux · 9 €</div></div><div class="lmore">···</div></div>
+          </div>
+
+          <div style="height:24px;"></div>
+        </div></div>
+        <div class="tabbar">
+          <button class="tabbtn"><i data-lucide="home"></i><span>Accueil</span></button>
+          <button class="tabbtn active"><i data-lucide="compass"></i><span>Découvrir</span></button>
+          <button class="tabbtn"><i data-lucide="ticket"></i><span>Mes billets</span></button>
+          <button class="tabbtn"><i data-lucide="user"></i><span>Compte</span></button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+      <div class="label">Découvrir<code>recherche + catégories en mosaïque + liste &laquo; à l'affiche &raquo;</code></div>
+    </div>
+
+    <!-- ============ MES BILLETS ============ -->
+    <div>
+      <div class="device"><div class="screen">
+        <div class="island"></div>
+        <div class="statusbar">
+          <span>00:14</span>
+          <div class="right">
+            <div class="bars" style="height:11px;"><i style="height:3px;"></i><i style="height:5px;"></i><i style="height:8px;"></i><i style="height:11px;"></i></div>
+            <span style="font-size:13px;font-weight:600;letter-spacing:-.01em;">5G</span>
+            <div class="batt"><div class="batt-fill"></div></div>
+          </div>
+        </div>
+        <div class="body"><div class="scroll">
+          <div class="pgtitle">Mes billets <span class="avatar">M</span></div>
+          <div class="pills">
+            <button class="p active">À venir</button>
+            <button class="p">Passés</button>
+            <button class="p">Revente</button>
+          </div>
+
+          <div class="ticketcard">
+            <div class="tc-img" style="background:linear-gradient(135deg,#1a0533,#0d1117);">H</div>
+            <div class="tc-body">
+              <h4>Halloween XXL — Salle Wagram</h4>
+              <div class="tc-meta">
+                <span><i data-lucide="calendar"></i> Sam 31 oct</span>
+                <span><i data-lucide="clock"></i> 22:00</span>
+                <span><i data-lucide="map-pin"></i> Paris 17e</span>
+              </div>
+            </div>
+            <div class="tc-foot">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="qrbox"><i data-lucide="qr-code"></i></div>
+                <div><div style="font-size:13px;font-weight:600;">Standard × 2</div><div style="font-size:11px;color:#52525b;">N° GAT-7421-XX</div></div>
+              </div>
+              <span class="tc-state">Valide</span>
+            </div>
+          </div>
+
+          <div class="ticketcard">
+            <div class="tc-img" style="background:linear-gradient(135deg,#1a0a2e,#030303);">É</div>
+            <div class="tc-body">
+              <h4>Élektro Sunset 2026</h4>
+              <div class="tc-meta">
+                <span><i data-lucide="calendar"></i> 14 juin</span>
+                <span><i data-lucide="map-pin"></i> Marseille</span>
+              </div>
+            </div>
+            <div class="tc-foot">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="qrbox"><i data-lucide="qr-code"></i></div>
+                <div><div style="font-size:13px;font-weight:600;">Pass 2 jours</div><div style="font-size:11px;color:#52525b;">N° GAT-9120-AA</div></div>
+              </div>
+              <span class="tc-state">Valide</span>
+            </div>
+          </div>
+
+          <div class="sec-eyebrow">À ne pas manquer</div>
+          <div class="sec-title with-arrow">Suggestions <i data-lucide="chevron-right"></i></div>
+          <div class="list">
+            <div class="lrow"><div class="lthumb" style="background:linear-gradient(135deg,#0d1f2d,#030303);"><span>A</span></div><div class="lmain"><div class="ltitle">Afterwork Rooftop</div><div class="lsub">Jeu 21 mai · Bordeaux · 9 €</div></div><div class="lmore">···</div></div>
+            <div class="lrow"><div class="lthumb" style="background:linear-gradient(135deg,#1a1a0a,#030303);"><span>C</span></div><div class="lmain"><div class="ltitle">Club Night House Live</div><div class="lsub">Sam 18 avril · Paris · 18 €</div></div><div class="lmore">···</div></div>
+          </div>
+
+          <div style="height:24px;"></div>
+        </div></div>
+        <div class="tabbar">
+          <button class="tabbtn"><i data-lucide="home"></i><span>Accueil</span></button>
+          <button class="tabbtn"><i data-lucide="compass"></i><span>Découvrir</span></button>
+          <button class="tabbtn active"><i data-lucide="ticket"></i><span>Mes billets</span></button>
+          <button class="tabbtn"><i data-lucide="user"></i><span>Compte</span></button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+      <div class="label">Mes billets<code>cards QR &laquo; à venir / passés / revente &raquo;</code></div>
+    </div>
+
+    <!-- ============ COMPTE ============ -->
+    <div>
+      <div class="device"><div class="screen">
+        <div class="island"></div>
+        <div class="statusbar">
+          <span>00:14</span>
+          <div class="right">
+            <div class="bars" style="height:11px;"><i style="height:3px;"></i><i style="height:5px;"></i><i style="height:8px;"></i><i style="height:11px;"></i></div>
+            <span style="font-size:13px;font-weight:600;letter-spacing:-.01em;">5G</span>
+            <div class="batt"><div class="batt-fill"></div></div>
+          </div>
+        </div>
+        <div class="body"><div class="scroll">
+          <div class="pgtitle">Compte</div>
+
+          <div class="grpcard profile">
+            <div class="row">
+              <div class="pavatar">M</div>
+              <div class="lmain"><div class="pname">MysteurX</div><div class="pmeta">mysteur@gate.fr · Paris</div></div>
+              <div class="chev">›</div>
+            </div>
+            <div class="row" style="padding:14px 16px;">
+              <div style="width:32px;height:32px;border-radius:8px;background:rgba(168,85,247,.18);display:flex;align-items:center;justify-content:center;color:#a855f7;"><i data-lucide="badge-check" style="width:18px;height:18px;"></i></div>
+              <div class="label" style="margin:0;text-align:left;color:#fff;">Identité vérifiée</div>
+              <div class="val">14/03/2001</div>
+            </div>
+          </div>
+
+          <div class="actiongrid">
+            <div class="ac"><i data-lucide="ticket"></i>Mes billets</div>
+            <div class="ac"><i data-lucide="repeat"></i>Revendre</div>
+            <div class="ac"><i data-lucide="gift"></i>Inviter</div>
+          </div>
+
+          <div class="sec-eyebrow" style="padding-top:0;">Préférences</div>
+          <div class="grpcard">
+            <div class="row"><div class="lmain"><div class="label" style="margin:0;text-align:left;color:#fff;font-weight:500;">Notifications</div></div><div class="val">Activées</div><div class="chev">›</div></div>
+            <div class="row"><div class="lmain"><div class="label" style="margin:0;text-align:left;color:#fff;font-weight:500;">Moyens de paiement</div></div><div class="val">•• 4242</div><div class="chev">›</div></div>
+            <div class="row"><div class="lmain"><div class="label" style="margin:0;text-align:left;color:#fff;font-weight:500;">Confidentialité</div></div><div class="chev">›</div></div>
+          </div>
+
+          <div class="sec-eyebrow" style="padding-top:0;">Organisateur</div>
+          <div class="grpcard">
+            <div class="row"><div class="lmain"><div class="label" style="margin:0;text-align:left;color:#fff;font-weight:500;">Devenir organisateur</div></div><div class="chev">›</div></div>
+            <div class="row"><div class="lmain"><div class="label" style="margin:0;text-align:left;color:#fff;font-weight:500;">Espace pro</div></div><div class="val">2 events</div><div class="chev">›</div></div>
+          </div>
+
+          <div class="danger">Se déconnecter</div>
+          <div style="height:24px;"></div>
+        </div></div>
+        <div class="tabbar">
+          <button class="tabbtn"><i data-lucide="home"></i><span>Accueil</span></button>
+          <button class="tabbtn"><i data-lucide="compass"></i><span>Découvrir</span></button>
+          <button class="tabbtn"><i data-lucide="ticket"></i><span>Mes billets</span></button>
+          <button class="tabbtn active"><i data-lucide="user"></i><span>Compte</span></button>
+        </div>
+        <div class="home-ind"></div>
+      </div></div>
+      <div class="label">Compte<code>cellules iOS-style, accent violet sur les liens</code></div>
+    </div>
+
+  </div>
+</div>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body>
+</html>

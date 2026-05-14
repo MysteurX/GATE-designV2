@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="../../colors_and_type.css"><title>SA — Finance</title>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:#06060a;color:#fff;font-family:Inter,-apple-system,sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 0% 0%,rgba(99,91,255,.08),transparent 60%),
+             radial-gradient(ellipse 60% 40% at 100% 100%,rgba(168,85,247,.06),transparent 60%);}
+::selection{background:rgba(168,85,247,.35);}
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+/* Rail */
+.rail{width:72px;background:rgba(0,0,0,.60);backdrop-filter:blur(24px);border-right:.5px solid rgba(255,255,255,.06);
+  display:flex;flex-direction:column;align-items:center;padding:20px 0;position:fixed;left:0;top:0;bottom:0;z-index:50;gap:6px;}
+.rail-logo{font-size:20px;font-weight:900;letter-spacing:-.04em;background:linear-gradient(135deg,#a855f7,#ec4899);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:16px;}
+.rail-badge{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#f87171;
+  background:rgba(239,68,68,.14);border:.5px solid rgba(239,68,68,.30);padding:2px 5px;border-radius:4px;margin-bottom:10px;}
+.rib{width:48px;height:48px;border-radius:14px;background:transparent;border:none;color:#71717a;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;position:relative;}
+.rib i{width:22px;height:22px;}
+.rib:hover{color:#fff;background:rgba(255,255,255,.04);}
+.rib.active{color:#a855f7;background:rgba(168,85,247,.14);}
+.rib.active::before{content:'';position:absolute;left:-12px;top:10px;bottom:10px;width:3px;
+  background:#a855f7;border-radius:0 3px 3px 0;}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;align-items:center;}
+.rail-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#ef4444,#f97316);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+/* Main */
+.main{margin-left:72px;flex:1;padding-bottom:80px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 40px 0;}
+.crumb{font-size:12px;color:#a1a1aa;letter-spacing:.05em;text-transform:uppercase;font-weight:600;
+  display:flex;align-items:center;gap:8px;}
+.crumb a{color:#a1a1aa;text-decoration:none;}
+.crumb svg{width:12px;height:12px;opacity:.5;}
+.sa-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9999px;
+  background:rgba(239,68,68,.12);border:.5px solid rgba(239,68,68,.28);font-size:11px;font-weight:600;color:#f87171;}
+.sa-pill i{width:10px;height:10px;}
+.topbtns{display:flex;gap:8px;align-items:center;}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.04);
+  border:.5px solid rgba(255,255,255,.07);color:#a1a1aa;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.iconbtn:hover{color:#fff;background:rgba(255,255,255,.09);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;
+  font-size:13px;font-weight:600;border-radius:11px;border:none;cursor:pointer;font-family:inherit;letter-spacing:-.01em;transition:.15s;}
+.btn i{width:13px;height:13px;}
+.btn-primary{background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;box-shadow:0 4px 18px rgba(168,85,247,.30);}
+.btn-primary:hover{transform:translateY(-1px);}
+.btn-secondary{background:rgba(255,255,255,.06);color:#fff;border:.5px solid rgba(255,255,255,.10);}
+.btn-ghost{background:transparent;color:#a1a1aa;border:.5px solid rgba(255,255,255,.10);}
+.btn-danger{background:rgba(239,68,68,.12);color:#f87171;border:.5px solid rgba(239,68,68,.22);}
+/* Page header */
+.pgheader{padding:18px 40px 28px;}
+.pgttl{font-size:48px;font-weight:800;letter-spacing:-.025em;line-height:1;margin:0;display:flex;align-items:center;gap:14px;}
+.pgsub{color:#a1a1aa;font-size:15px;margin-top:8px;max-width:720px;}
+.content{padding:0 40px;}
+/* Grid */
+.grid{display:grid;gap:18px;}
+/* Card */
+.card{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:20px;overflow:hidden;}
+.card-h{padding:18px 22px;border-bottom:.5px solid rgba(255,255,255,.05);}
+.card-h h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;}
+.card-h .sub{font-size:12px;color:#a1a1aa;margin-top:3px;}
+.card-b{padding:18px 22px;}
+/* h2 section */
+.h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:28px 0 14px;
+  display:flex;justify-content:space-between;align-items:flex-end;}
+.h2 a{font-size:12px;color:#a1a1aa;text-decoration:none;font-weight:500;}
+/* stats */
+.stat{background:rgba(255,255,255,.025);border:.5px solid rgba(255,255,255,.07);border-radius:16px;padding:18px 20px;}
+.stat .lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;}
+.stat .val{font-size:32px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-top:6px;}
+.stat .delta{margin-top:5px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:3px;}
+.delta.up{color:#22c55e;} .delta.dn{color:#f87171;} .delta.neu{color:#a1a1aa;}
+.delta i{width:10px;height:10px;}
+/* Table */
+.tbl{background:rgba(255,255,255,.02);border:.5px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;}
+.th{padding:12px 18px;font-size:10px;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;font-weight:600;
+  border-bottom:.5px solid rgba(255,255,255,.05);background:rgba(255,255,255,.01);}
+.tr{padding:14px 18px;align-items:center;border-bottom:.5px solid rgba(255,255,255,.03);transition:.10s;}
+.tr:hover{background:rgba(255,255,255,.02);}
+.tr:last-child{border-bottom:none;}
+/* Badge */
+.badge{display:inline-flex;padding:3px 9px;border-radius:9999px;font-size:9px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;}
+.b-live{background:rgba(34,197,94,.15);color:#22c55e;}
+.b-pend{background:rgba(245,158,11,.15);color:#f59e0b;}
+.b-off{background:rgba(255,255,255,.06);color:#71717a;}
+.b-ban{background:rgba(239,68,68,.15);color:#f87171;}
+.b-sup{background:rgba(99,91,255,.18);color:#a78bfa;}
+/* Toggle */
+.sw{position:relative;width:40px;height:22px;background:rgba(255,255,255,.10);border-radius:9999px;cursor:pointer;flex-shrink:0;transition:background .15s;}
+.sw::after{content:'';position:absolute;top:1.5px;left:1.5px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .15s;}
+.sw.on{background:linear-gradient(135deg,#a855f7,#ec4899);}
+.sw.on::after{transform:translateX(18px);}
+/* Field */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+.field label{font-size:10px;font-weight:600;color:#a1a1aa;text-transform:uppercase;letter-spacing:.08em;}
+.input,.select,.textarea{background:rgba(0,0,0,.45);border:.5px solid rgba(255,255,255,.08);border-radius:10px;
+  padding:11px 14px;font-family:inherit;font-size:13px;color:#fff;outline:none;width:100%;transition:.15s;}
+.input:focus,.select:focus,.textarea:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.18);}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;}
+/* lrow */
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:.5px solid rgba(255,255,255,.04);}
+.lrow:last-child{border-bottom:none;}
+.lthumb{width:40px;height:40px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-weight:800;color:rgba(255,255,255,.18);font-size:18px;}
+.lmain{flex:1;} .ltitle{font-size:13px;font-weight:600;letter-spacing:-.01em;}
+.lsub{font-size:11px;color:#a1a1aa;margin-top:2px;}
+.lstat{text-align:right;}
+.lstat .num{font-size:14px;font-weight:700;letter-spacing:-.01em;}
+.lstat .sub{font-size:10px;color:#a1a1aa;margin-top:1px;}
+.grid4{grid-template-columns:repeat(4,1fr);}
+.grid2{grid-template-columns:1fr 1fr;}
+.geo-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:.5px solid rgba(255,255,255,.05);}
+.geo-row:last-child{border-bottom:none;}
+.geo-row .nm{font-size:13px;font-weight:600;}
+.geo-bar{flex:1;margin:0 16px;height:5px;background:rgba(255,255,255,.06);border-radius:9999px;overflow:hidden;}
+.geo-bar .fill{height:100%;background:linear-gradient(90deg,#a855f7,#ec4899);border-radius:9999px;}
+.geo-row .num{font-size:13px;font-weight:700;}
+.payout-row{display:grid;grid-template-columns:200px 1fr 120px 110px 120px;gap:12px;
+  align-items:center;padding:14px 18px;border-bottom:.5px solid rgba(255,255,255,.04);}
+.payout-row:last-child{border-bottom:none;}
+</style></head><body>
+<div class="app"><aside class="rail">
+  <div class="rail-logo">G</div>
+  <div class="rail-badge">SA</div>
+  <button class="rib "><i data-lucide="layout-dashboard"></i></button>
+  <button class="rib "><i data-lucide="users"></i></button>
+  <button class="rib "><i data-lucide="building-2"></i></button>
+  <button class="rib "><i data-lucide="calendar"></i></button>
+  <button class="rib active"><i data-lucide="banknote"></i></button>
+  <button class="rib "><i data-lucide="shield-alert"></i></button>
+  <button class="rib "><i data-lucide="settings-2"></i></button>
+  <div class="rail-foot">
+    <div class="rail-avatar">S</div>
+  </div></aside>
+<main class="main">
+<div class="topbar">
+  <div class="crumb"><a href="#">Super admin</a><i data-lucide="chevron-right"></i><span style="color:#fff;">Finance</span></div>
+  <div class="topbtns">
+    <span class="sa-pill"><i data-lucide="shield-check"></i> Super Admin</span>
+    <button class="btn btn-secondary"><i data-lucide="download"></i> Export Stripe</button>
+    <button class="btn btn-primary"><i data-lucide="banknote"></i> Déclencher virements</button>
+  </div>
+</div>
+<div class="pgheader">
+  <div class="pgttl">Finance plateforme</div>
+  <div class="pgsub">Suivi global des CA, commissions GATE, virements organisateurs et état Stripe.</div>
+</div>
+<div class="content">
+  <div class="grid grid4" style="margin-bottom:22px;">
+    <div class="stat"><div class="lbl">CA brut plateforme</div><div class="val">2,1 M€</div><div class="delta up"><i data-lucide="trending-up"></i> +9 % / mois</div></div>
+    <div class="stat"><div class="lbl">Commissions GATE (3%)</div><div class="val">63 K€</div><div class="delta up"><i data-lucide="trending-up"></i> +5,4 K ce mois</div></div>
+    <div class="stat"><div class="lbl">Virements en attente</div><div class="val">18</div><div class="delta dn">à déclencher</div></div>
+    <div class="stat"><div class="lbl">Litiges Stripe</div><div class="val">3</div><div class="delta dn"><i data-lucide="alert-triangle"></i> 360 €</div></div>
+  </div>
+
+  <div class="grid grid2">
+    <div class="card">
+      <div class="card-h"><h3>Top organisateurs · CA</h3></div>
+      <div class="card-b">
+        
+        <div class="geo-row"><div class="nm">Sunset Prods</div><div class="geo-bar"><div class="fill" style="width:100%;"></div></div><div class="num">142 400 €</div></div>
+        <div class="geo-row"><div class="nm">Mystère X</div><div class="geo-bar"><div class="fill" style="width:53%;"></div></div><div class="num">75 832 €</div></div>
+        <div class="geo-row"><div class="nm">BDE Paris Est</div><div class="geo-bar"><div class="fill" style="width:20%;"></div></div><div class="num">28 640 €</div></div>
+        <div class="geo-row"><div class="nm">Kobayashi Club</div><div class="geo-bar"><div class="fill" style="width:25%;"></div></div><div class="num">36 200 €</div></div>
+        <div class="geo-row"><div class="nm">NovaNight</div><div class="geo-bar"><div class="fill" style="width:10%;"></div></div><div class="num">14 400 €</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Flux Stripe · 30 jours</h3><div class="sub">Frais, remboursements et commissions GATE retenus.</div></div>
+      <div class="card-b">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          
+          <div style="background:rgba(255,255,255,.02);border:.5px solid rgba(255,255,255,.05);border-radius:12px;padding:14px;">
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;">Encaissements</div>
+            <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;color:#22c55e;margin-top:6px;">2,1 M€</div>
+          </div>
+          <div style="background:rgba(255,255,255,.02);border:.5px solid rgba(255,255,255,.05);border-radius:12px;padding:14px;">
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;">Remboursements</div>
+            <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;color:#f87171;margin-top:6px;">12 400 €</div>
+          </div>
+          <div style="background:rgba(255,255,255,.02);border:.5px solid rgba(255,255,255,.05);border-radius:12px;padding:14px;">
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;">Frais Stripe</div>
+            <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;color:#f59e0b;margin-top:6px;">18 200 €</div>
+          </div>
+          <div style="background:rgba(255,255,255,.02);border:.5px solid rgba(255,255,255,.05);border-radius:12px;padding:14px;">
+            <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;">Commissions GATE</div>
+            <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;color:#a855f7;margin-top:6px;">63 000 €</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="h2">Virements en attente <a href="#">Tout déclencher →</a></div>
+  <div class="tbl">
+    <div class="th payout-row">Organisateur<div>IBAN</div><div>Montant</div><div>Statut</div><div style="text-align:right;">Action</div></div>
+    
+    <div class="tr payout-row">
+      <div style="font-size:13px;font-weight:600;">Mystère X</div>
+      <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#a1a1aa;">FR76 •••• 4242</div>
+      <div style="font-size:15px;font-weight:700;">4 200 €</div>
+      <div><span class="badge b-pend">En attente</span></div>
+      <div style="text-align:right;">
+        <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;"><i data-lucide="send"></i> Virer</button>
+      </div>
+    </div>
+    <div class="tr payout-row">
+      <div style="font-size:13px;font-weight:600;">Sunset Prods</div>
+      <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#a1a1aa;">FR76 •••• 8891</div>
+      <div style="font-size:15px;font-weight:700;">12 800 €</div>
+      <div><span class="badge b-pend">En attente</span></div>
+      <div style="text-align:right;">
+        <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;"><i data-lucide="send"></i> Virer</button>
+      </div>
+    </div>
+    <div class="tr payout-row">
+      <div style="font-size:13px;font-weight:600;">BDE Paris Est</div>
+      <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#a1a1aa;">FR76 •••• 1234</div>
+      <div style="font-size:15px;font-weight:700;">2 100 €</div>
+      <div><span class="badge b-pend">En attente</span></div>
+      <div style="text-align:right;">
+        <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;"><i data-lucide="send"></i> Virer</button>
+      </div>
+    </div>
+    <div class="tr payout-row">
+      <div style="font-size:13px;font-weight:600;">Kobayashi Club</div>
+      <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:#a1a1aa;">FR76 •••• 5567</div>
+      <div style="font-size:15px;font-weight:700;">3 400 €</div>
+      <div><span class="badge b-pend">En attente</span></div>
+      <div style="text-align:right;">
+        <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;"><i data-lucide="send"></i> Virer</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main></div>
+<script>if(window.lucide)lucide.createIcons();</script>
+</body></html>

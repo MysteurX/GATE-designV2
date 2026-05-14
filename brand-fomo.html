@@ -1,0 +1,146 @@
+/* ============================================
+   GATE — Color & Type Foundations
+   Lifted from gate2026.css (the live stylesheet
+   on auth.html / event.html / admin/index.html).
+   ============================================ */
+
+:root {
+  /* ---------- Surfaces ---------- */
+  --bg-primary:   #030303;            /* near-black, page background */
+  --bg-secondary: #0a0a0a;            /* slightly raised surface */
+  --bg-tertiary:  #111111;            /* modal / sheet body */
+  --bg-card:        rgba(255,255,255,0.03);  /* default card fill */
+  --bg-card-hover:  rgba(255,255,255,0.06);
+  --bg-glass:       rgba(255,255,255,0.05);  /* glass + backdrop-filter */
+
+  /* ---------- Neon accents (the brand) ---------- */
+  --neon-purple: #a855f7;             /* primary */
+  --neon-pink:   #ec4899;             /* primary partner */
+  --neon-blue:   #3b82f6;
+  --neon-cyan:   #06b6d4;
+  --neon-green:  #22c55e;             /* success */
+
+  /* ---------- Gradients ---------- */
+  --gradient-primary:   linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  --gradient-secondary: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+  --gradient-dark:      linear-gradient(180deg, rgba(168,85,247,0.10) 0%, transparent 50%);
+  --gradient-glow:      radial-gradient(ellipse at center, rgba(168,85,247,0.15) 0%, transparent 70%);
+
+  /* ---------- Text ---------- */
+  --text-primary:   #ffffff;          /* default fg */
+  --text-secondary: #a1a1aa;          /* zinc-400 — body copy / labels */
+  --text-muted:     #52525b;          /* zinc-600 — captions / meta */
+  --text-accent:    #a855f7;          /* links + highlight */
+
+  /* ---------- Borders ---------- */
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-light:  rgba(255,255,255,0.10);
+  --border-accent: rgba(168,85,247,0.30);
+
+  /* ---------- Semantic states ---------- */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error:   #ef4444;
+  --color-info:    #3b82f6;
+
+  /* ---------- Shadows / Glow ---------- */
+  --shadow-sm:        0 2px 8px rgba(0,0,0,0.30);
+  --shadow-md:        0 8px 32px rgba(0,0,0,0.40);
+  --shadow-lg:        0 16px 64px rgba(0,0,0,0.50);
+  --shadow-glow:      0 0 40px rgba(168,85,247,0.30);
+  --shadow-glow-pink: 0 0 40px rgba(236,72,153,0.30);
+
+  /* ---------- Blur ---------- */
+  --blur-sm: blur(8px);
+  --blur-md: blur(16px);
+  --blur-lg: blur(32px);
+
+  /* ---------- Spacing ---------- */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* ---------- Radii ---------- */
+  --radius-sm:  8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* ---------- Motion ---------- */
+  --transition-fast:   0.15s ease;
+  --transition-base:   0.30s ease;
+  --transition-slow:   0.50s ease;
+  --transition-spring: 0.50s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---------- Typography ---------- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* `Outfit` is used on checkout headings only — Inter elsewhere */
+  --font-display: 'Outfit', 'Inter', sans-serif;
+}
+
+/* ===========================================================
+   Type system — semantic classes.
+   Inter 400/500/600/700/800/900 is loaded via Google Fonts.
+   Headings always tighten letter-spacing; display sizes use
+   a gradient text fill (purple → pink). Numbers do not get
+   tabular-nums in the live app — leave alone.
+   =========================================================== */
+body, .p, .text-body {
+  font-family: var(--font-sans);
+  font-size: 1rem;          /* 16px */
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+}
+
+.text-display, h1.display {
+  font-family: var(--font-sans);
+  font-size: clamp(2.5rem, 8vw, 5rem);  /* 40 → 80 */
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-headline, h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem); /* 28 → 40 */
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h2 { font-size: 1.5rem;  font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
+h4 { font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+
+.text-title { font-size: 1.25rem; font-weight: 600; }
+.text-body  { font-size: 1rem;     color: var(--text-secondary); }
+.text-small { font-size: 0.875rem; color: var(--text-muted); }
+.text-tiny  { font-size: 0.75rem;  color: var(--text-muted); }
+
+/* Uppercase eyebrow — used on badges and section titles */
+.eyebrow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--text-muted);
+}
+
+.text-gradient {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+a { color: var(--text-accent); text-decoration: none; }
+a:hover { opacity: 0.85; }
